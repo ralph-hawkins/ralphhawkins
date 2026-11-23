@@ -1,5 +1,5 @@
 ---
-title: Children of the magenta line
+title: The magenta line
 description: Designing a system that protects the people in it.
 date: 2026-11-22
 ---
