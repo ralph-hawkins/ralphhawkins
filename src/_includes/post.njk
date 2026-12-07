@@ -13,10 +13,10 @@ layout: base
   <div class="post-content">
     {{ content | safe }}
   </div>
-  <hr>
+  <hr class="colophon-rule">
   {% if postVersion %}
     <div class="post-colophon">
-      <h2 class="post-colophon-label">Colophon</h2>
+      <h2 class="label">Colophon</h2>
       <dl class="colophon-list">
       {#- "Week note" is the label, and the value is the note's own number with
          the iteration after it: "Week note | 53.05" is the 53rd, revised five
@@ -57,8 +57,6 @@ layout: base
       <dd>@@PAGE_WEIGHT_KB@@ kB</dd>
       <dt>Words</dt>
       <dd>{{ content | wordCount }}</dd>
-      <dt>Colour</dt>
-      <dd>{{ page.fileSlug | postColor }}</dd>
       </dl>
     </div>
   {% endif %}

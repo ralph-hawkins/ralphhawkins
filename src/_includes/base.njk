@@ -1,64 +1,65 @@
-{#- Set `hero: false` in front matter to drop the hero header and its scripts
-   (pages like the notes list supply their own h1). The scripts are tied to
-   the hero on purpose: auto-scroll.js would otherwise scroll to the first
-   .date element it finds — on a listing page that's a list item's date, not
-   a post date. -#}
+{#- One flag, for the few things a week note has that other pages do not: the
+   poster, two scripts and the colophon.
+
+   Every page is the same shape otherwise — running head, full-width rule,
+   then what the page is about. The `hero: false` front-matter flag is gone
+   along with the masthead it used to drop. -#}
+{%- set isWeeknote = tags and 'weeknotes' in tags -%}
 <!DOCTYPE html>
-{#- --color-overscroll tints the iOS rubber-band area with the post's colour,
-   at the 20% mix overscrollColor makes — the same value the theme-color meta
-   carries, so the gutter and the bar around it are one colour. It followed
-   main's fill at 34% for four days; the fill went on 2026-09-03 and this went
-   back to 20%. See overscrollColor in src/_11ty/og-images.js. -#}
-<html lang="en"{% if tags and 'weeknotes' in tags %} data-blob-hue="{{ page.fileSlug | blobHue }}" style="--color-overscroll: {{ page.fileSlug | blobOverscroll }}"{% endif %}>
+<html lang="en">
 <head>
     {% include "head-common.njk" %}
-    {%- if hero !== false %}
+    {#- Two scripts, week notes only.
+
+       post-nav-arrow.js positions the "next post" arrow at the end of the
+       first line of its link text, which CSS cannot measure, and only week
+       notes have that navigation.
+
+       auto-scroll.js opens the post at the foot of the running head, so the
+       reader lands on the writing rather than on the name and intro they have
+       just come through. Not when / has redirected here — see ?from=home in
+       src/index.njk.
+
+       grid.js is gone: it drew the poster's module grid on Ctrl+Alt+G and the
+       poster has no grid to draw. -#}
+    {%- if isWeeknote %}
     <script src="/js/post-nav-arrow.js" defer></script>
     <script src="/js/auto-scroll.js" defer></script>
-    {%- endif %}
-    {#- Ctrl+Alt+G draws the poster's grid over it. Weeknotes only, because
-       the poster is: nothing else on the site has a grid to show. -#}
-    {%- if tags and 'weeknotes' in tags %}
-    <script src="/js/grid.js" defer></script>
     {%- endif %}
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
-  {%- if hero !== false %}
+  {#- THE RUNNING HEAD, on every page.
+
+     The name and the two intro lines at body size, the name at 600, a line of
+     space above it, a line between them, a line below — and then the rule that
+     opens main. 234px tall on a phone and 256px on a desktop.
+
+     **Every page is this shape now.** The notes list, the gallery and the 404
+     carried a masthead until 2026-12-07: the name at --font-size-title in a
+     grid of three equal thirds of the screen, nine tenths of the viewport
+     tall. One header means one set of spacing to keep on the line grid, and a
+     reader moving between a post and the list sees the page's furniture stay
+     where it was.
+
+     The name is not a link. The site has no homepage to point it at — /
+     redirects to the latest post — and a name that navigates somewhere the
+     reader has not asked to go is worse than a name that is simply the name.
+
+     masthead.name is the one home for the string; never write it here. -#}
   <header>
-    {#- The fits sit on the container rather than on the name itself, so both
-       children inherit them: typography.css works the name's size out here
-       once, and layout.css derives the gap below the intro from it. On the
-       name alone, the intro — a sibling — could not read it. -#}
-    <div class="container" style="--hero-fit-one:{{ masthead.one.fitWide }};--hero-line-one:{{ masthead.one.lineWide }};--hero-fit-two:{{ masthead.two.fitWide }};--hero-line-two:{{ masthead.two.lineWide }}">
-      {#- Masthead, not the document title — every page's h1 is its own
-         subject (post title, list heading), since / redirects to the
-         latest post and there is no homepage document.
-
-         Set the way a post title is set, from 2026-09-04: the name goes
-         through the same solver, so it fills the body's measure and is one
-         shape at every width, scaled. The name and both fits come from
-         src/_data/masthead.js — never write the string here, or the type will
-         be sized for a name the page no longer prints.
-
-         Two fits, one media query, exactly as post-poster.njk does it. The
-         narrow one is the longest word, so the box is one word wide and the
-         name stacks; the wide one is the whole name on a line. typography.css
-         picks between them, and poster-grid.js computes where. -#}
-      <p class="hero-title">
-        {{ masthead.name }}
-      </p>
-      {#- The two intro lines are wrapped because the header is a grid of three
-         equal thirds of the screen (layout.css) and they share the last one.
-         Two separate paragraphs would be two grid items, so they would land on
-         two different rows. -#}
+    <div class="container">
+      <p class="hero-title label">{{ masthead.name }}</p>
+      {#- Wrapped rather than two bare paragraphs so the pair can be addressed
+         as one block, and so the gap below the intro is the container's
+         padding rather than whichever paragraph happens to be last. -#}
       <div class="hero-intro">
         <p>
-          I’m a service designer who works in the public sector,
+          I’m a service designer who works in the public sector,
           currently with NHS England helping people avoid illness or catch it early.
         </p>
         {% if page.url.startsWith('/graphic-design/') %}
-        <p>I also studied graphic design.</p>
+        <p>I also studied graphic design.</p>
         {% else %}
         <p>
           These are my week notes.
@@ -67,21 +68,23 @@
       </div>
     </div>
   </header>
-  {%- endif %}
   <main id="main">
-    {#- The rule between the hero and the post title, full width because it is
-       main's own child rather than the container's — the post's other hrs stop
-       at the column. Weeknotes only: 404.njk opens with a container-width hr
-       of its own and /graphic-design/ opens on the gallery, so neither wants a
-       second line above it. See main > hr in layout.css for the spacing. -#}
-    {%- if tags and 'weeknotes' in tags %}
+    {#- The rule under the running head, on every page. It is main's only
+       unwrapped child, so it spans the viewport with no 100vw arithmetic —
+       which would have added the scrollbar's width and, since main does not
+       clip, shown as a horizontal scrollbar.
+
+       main carries no top padding, so the rule sits on main's border edge,
+       which is exactly where the backdrop-filter region begins: the line and
+       the step are the same line. Four lines below it to whatever the page
+       opens on. See main > hr in layout.css. -#}
     <hr>
-    {#- The article opens here rather than in post.njk because the poster has
-       to be main's own child to reach full width, and the h1 it carries has to
-       stay inside the article it titles. The body copy keeps its column. -#}
-    <article class="post-article">
-      {% include "post-poster.njk" %}
+    {%- if isWeeknote %}
+    {#- The article wraps the poster as well as the body copy, so the h1 stays
+       inside the article it titles. -#}
+    <article>
       <div class="container">
+        {% include "post-poster.njk" %}
         {{ content | safe }}
       </div>
     </article>

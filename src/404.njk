@@ -6,10 +6,12 @@ permalink: /404.html
 eleventyExcludeFromCollections: true
 ---
 
+{#- No rules of its own. base.njk opens main with a full-width hr on every
+   page, and main's own bottom padding is the four lines down to the footer's
+   rule — so the two container-width hrs this page used to carry would have
+   been a second line under the first and a third just above the footer's. -#}
 <article>
-  <hr>
   <h1 class="page-title">Page not found</h1>
   <p>Sorry, that page can’t be found. It may have moved, or never existed.</p>
   <p><a href="/">Read the latest week note</a>, or <a href="/notes-list/">browse all week notes</a>.</p>
-  <hr>
 </article>

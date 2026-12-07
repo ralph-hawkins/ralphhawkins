@@ -11,298 +11,341 @@
      and once shipping. This measures 5.04:1 there. The visited link is the
      binding case on the whole site; body text is nowhere near it at 9.22:1. */
   --color-link-visited: #383f43;
+
+  /* Everything on the page that is not the writing: the figures in the left
+     gutter, the post date above a title, and — since 2026-12-07 — every rule
+     line, through --hairline below. GOV.UK's own secondary text colour, and
+     the value --color-link-visited is derived from — so it adds no new hue
+     to a site that has no colour, it just stops one rung short of the
+     writing.
+
+     **Measured against --color-background: 6.03:1**, where the body text is
+     16.70:1. That is over the 4.5:1 AA floor for text of any size, which
+     matters even though the figures are marked decorative and never read
+     aloud: a sighted reader uses them, so they are text whatever the
+     accessibility tree says. Two rungs lighter (#6f777b) comes out at
+     3.89:1 and would only pass as a non-text mark, so this is as light as
+     the gutter goes without changing what it is. */
+  --color-text-secondary: #505a5f;
   --color-focus: #ffdd00;
   --color-background: #EBEDF0;
 
   /* Every rule line on the site — hrs, footer dividers, list borders — is
-     this one hairline; the width alone also sizes link underlines. */
-  --hairline-width: 1px;
-  --hairline: var(--hairline-width) solid var(--color-text);
+     this one hairline; the width alone also sizes link underlines.
 
-  /* Spacing — multiples of the base line (1.43rem × 1.5 = 2.145rem), so block
-     spacing shares one vertical rhythm: ⅙, ½, ⅔, 1 and 1½ lines. Rounded to
-     2dp, so --spacing-l is 0.08px off the line it stands for. */
-  --spacing-xs: 0.36rem;
-  --spacing-s: 1.07rem;
-  --spacing-m: 1.43rem;
-  --spacing-l: 2.15rem;
-  --spacing-xl: 3.22rem;
+     **It is --color-text-secondary, the gutter's grey, not the body
+     colour.** Ralph's call, 2026-12-07. A rule divides the page rather than
+     saying anything on it, so it belongs with the figures in the margin
+     rather than with the writing. Measured at 6.03:1 on the background,
+     which is double the 3:1 that WCAG 2.2's non-text contrast rule (1.4.11,
+     AA) asks of a line that carries meaning — and the rules here do carry
+     it: the one under the running head is where a page's content starts,
+     and the one above the colophon is where its writing ends.
 
-  /* THE POSTER'S OWN WHITESPACE
+     Three rules use it and all three are rule lines: `hr` in base.css, and
+     the year and month borders in components.css. Nothing else on the site
+     draws a border, so changing this changes every line and nothing else. */
+  /* MOTION
      ---------------------------------------------------------------------
-     The page's own line, and the three gaps the poster is built out of. Here
-     rather than in poster.css because main > hr needs the first of them and
-     sits outside .poster — the rule under the hero is what the top of the
-     poster is measured from.
+     Two durations and one easing curve for everything that moves. The rule
+     the set is built on: motion only ever answers something the reader has
+     done. Nothing loops, nothing moves while the page is being read, and
+     type never moves at all.
 
-     --poster-page-line is the line body copy sits on: 1.43rem x 1.5 =
-     34.32px, and eight of the poster's baselines exactly. The poster's
-     spacing is whole numbers of it, which puts every gap on the body's own
-     rhythm rather than merely on the eighth-line grid underneath it — and
-     multiples of the page line are multiples of the baseline for free.
+     --duration-small is for a thing the reader is pointing at — an arrow, an
+     underline — where the movement has to finish before they have finished
+     looking. --duration-large is for the page changing underneath them,
+     which is now the view transition's root cross-fade and nothing else.
 
-     Not the --spacing-* scale above, which is the same rhythm rounded to 2dp
-     (--spacing-l stands for one line and is 0.08px off it) and stops at 1.5
-     lines. The poster wants exact multiples and more than the scale carries.
+     The curve leaves immediately and settles slowly, which reads as the
+     thing being moved rather than played. */
+  --duration-small: 150ms;
+  --duration-large: 400ms;
+  --easing-standard: cubic-bezier(0.2, 0, 0, 1);
 
-     The proportions are deliberate: the two outer gaps frame the poster and
-     match each other, and the inner one is smaller so the title and its
-     standfirst still read as one block rather than two.
+  /* How far a post-nav arrow moves on hover or focus. A quarter of a rem is
+     4px, which is enough to see at the arrow's size and small enough that
+     the arrow stays obviously the same mark. */
+  --arrow-shift: 0.25rem;
 
-     None of the three is charged to the title's size budget, which was tried
-     and is wrong: it collapsed 24 titles to 0px at 320x568 and cost up to 60%
-     elsewhere. See --poster-sheet-h in poster.css for why the budget can carry
-     them uncharged, and for the measurement that says every poster still fits
-     on screen. Re-measure there if these numbers move. */
-  --poster-page-line: calc(var(--font-size-base) * var(--line-height-base));
+  /* Link underlines. 1px normally and 2px while the reader is on the link,
+     3px clear of the baseline in both cases, so the thickening does not move
+     the line. Whole pixels at a 16px root. */
+  --underline-thickness: 0.0625rem;
+  --underline-thickness-active: 0.125rem;
+  --underline-offset: 0.1875rem;
 
-  /* The leading display type is set on, and the ceiling it stops at: the post
-     title and the masthead both. They keep the --poster- prefix because the
-     poster is where they were measured, and because the baseline rounding in
-     poster.css still divides by the leading.
+  --hairline-width: 1px;
+  --hairline: var(--hairline-width) solid var(--color-text-secondary);
 
-     The ceiling is what keeps a short string from becoming a mural: the fit
-     fills the measure, so four characters across a 700px column would set at
-     something absurd. Neither the name nor any post title reaches 16rem on the
-     wide branch today; it is a guard, not a design value. */
-  --poster-leading: 0.9;
-  --poster-size-max: 16rem;
-  --poster-space-above: calc(3 * var(--poster-page-line));
-  --poster-space-title: calc(2 * var(--poster-page-line));
-  --poster-space-below: calc(3 * var(--poster-page-line));
+  /* THE TOKENS
+     ---------------------------------------------------------------------
+     Every font size, line-height and spacing value on the site is one of
+     the tokens below. Nothing else sets a size; rules only reference these.
+
+     **Two steps, not a ramp.** The site used a fluid ladder of clamp()s
+     between a 390px floor and a 1024px ceiling. It is now two fixed sets of
+     values with one switch, at 600px (the @media block at the foot of this
+     file). The reason is whole pixels: a clamp whose middle term is a vw
+     lands on a fractional pixel at almost every viewport width, and a
+     fractional font size gives fractional line boxes, which puts the
+     leading a fraction out on every line down the page.
+
+     **Everything here is a whole number of pixels at a 16px root**, which is
+     why the values are the ones they are:
+
+       0.8125rem = 13px   1.5rem    = 24px   2.75rem  = 44px
+       0.875rem  = 14px   1.625rem  = 26px   3.125rem = 50px
+       1rem      = 16px   1.875rem  = 30px   4.25rem  = 68px
+       1.125rem  = 18px   2rem      = 32px   4.5rem   = 72px
+       1.25rem   = 20px   2.5rem    = 40px   35rem    = 560px
+
+     In rem rather than px so the whole page still scales if a reader sets a
+     larger default text size — which is the one thing px would take away.
+     At the 16px default they are whole pixels; at any other root size they
+     scale together and the rhythm holds.
+
+     No em, no ch, no lh, no vw and no unitless line-height anywhere in these
+     values. All four resolve against something that moves — the parent's
+     font size, the face's "0" advance, the element's own line box, the
+     viewport — and each one was a source of fractional pixels here. The one
+     exception is --letter-spacing-title, which has to be in em: tracking is
+     a property of the type size, so a fixed length would be wrong tracking
+     at one of the two steps. */
+
+  /* Body copy. --space-line is the same length as --line-height-body, and
+     that is the point of it: every vertical gap on the site is a whole
+     number of body lines, so blocks sit on the rhythm the writing sets.
+     --space-half-line is exactly half of it, for the two lists on the site
+     that are navigation rather than prose — the footer's and the notes
+     list's. --space-eighth-line is the gap above a bullet in a post. Both
+     are deliberately tighter than a line. */
+  --font-size-body: 1.125rem;
+  --line-height-body: 1.625rem;
+  --space-line: 1.625rem;
+  --space-half-line: 0.8125rem;
+  /* The gap above a bullet. An eighth of a line is 3.25px at this step, which
+     is not a whole pixel, so it is rounded down to 3; at the step above it is
+     exactly 4. Ralph's call, taken on the numbers — a quarter of a pixel is
+     not visible and a fractional margin is the one thing this scale exists to
+     avoid. */
+  --space-eighth-line: 0.1875rem;
+
+  /* THE SPACE ABOVE EACH HEADING LEVEL
+     ----------------------------------------------------------------------
+     Whole multiples of the line, so a heading lands on the rhythm the
+     writing sets. These are the hierarchy: every level below the title is
+     separated from the one above it by space as much as by size, and three
+     / two / one is what says which level you are looking at.
+
+     There is no --space-above-h1. A post title's space above is the four
+     lines main > hr already carries, and a page title's is .page-title's own
+     margin; neither is a property of the level.
+
+     They do not step at 600px of their own accord — --space-line does, and
+     they are multiples of it, so a heading's space above grows with the
+     leading exactly as every other gap on the site does. */
+  --space-above-h2: calc(3 * var(--space-line));
+  --space-above-h3: calc(2 * var(--space-line));
+  --space-above-h4: var(--space-line);
+
+  /* Small print: the colophon, figure captions, the skip link. */
+  --font-size-small: 0.875rem;
+  --line-height-small: 1.25rem;
+
+  /* The standfirst under a post title, and an h3. Two roles, one size: the
+     line that sums a post up and the heading of a part of a section are the
+     same weight of thing on the page. The name is the older of the two. */
+  --font-size-standfirst: 1.5rem;
+  --line-height-standfirst: 1.875rem;
+
+  /* A section heading — an h2, and nothing else. Added 2026-12-07 when the
+     scale was pulled up a rung: h4 went to body, h3 to standfirst, and h2
+     needed a size above standfirst that did not exist.
+
+     **It is the fifth size on the site and was Ralph's call**, because the
+     alternative was two levels sharing a size. It sits between standfirst
+     and title, near enough geometrically: the four content sizes step
+     18 → 24 → 32 → 44 on a phone and 22 → 32 → 48 → 72 on a desktop, which
+     is a ratio of about 1.33 and 1.5 at every rung.
+
+     Whole pixels, like every other value: 32/36 and 48/54. */
+  --font-size-section: 2rem;
+  --line-height-section: 2.25rem;
+
+  /* Display type: a post's title, the notes list's heading, and the masthead
+     on the pages that still carry one.
+
+     The leading is *shorter than the size* above 600px — 68px on 72px type —
+     which is what display type wants and what body copy never does. Below
+     600px the two are equal, because at 44px a shorter leading starts to
+     clash a descender into the ascender below it.
+
+     --title-max-width caps the measure the title sets across. It is
+     --content-width above 600px — the text column the writing already sets
+     in — so a title breaks where the body copy does rather than on a
+     narrower measure of its own. `none` below 600px, where the column is
+     the only thing setting the width anyway.
+
+     --letter-spacing-title is -0.02em. It was -0.03 until 2026-12-07, which
+     closed the word spaces further than the letters: tracking is applied to
+     every gap including the ones between words, so the tighter the value the
+     more the words run together at this size. */
+  --font-size-title: 2.75rem;
+  --line-height-title: 2.75rem;
+  --letter-spacing-title: -0.02em;
+  --title-max-width: none;
 
   /* Typography */
   --font-family: "volksans", "volksans-fallback", helvetica, arial, sans-serif;
-  --font-size-base: 1.43rem;
-  --line-height-base: 1.5;
-
-  /* Type scale — one ladder, fluid between a 390px floor and a 1024px
-     ceiling, at a ratio of ×1.3765. The rungs are 1.04 / 1.43 / 1.97 / 2.71 /
-     3.73rem.
-
-     **If the body size moves, compress the ladder rather than scaling it, and
-     leave the floors alone.** Both halves of that are measured. The top
-     cannot move — the h1 is capped so "Hawkins" clears the side padding on
-     the narrowest phones and h2's ceiling sits under it — so the ladder has
-     to reach the same 3.73rem from wherever the body starts. And the column
-     *narrows* as the body grows, because the container's inset is 1.5em of
-     body text, so a phone has less room for headings, not more: scaling the
-     floors put an 8-character word past the column.
-
-     Three things mirror the body size and have to move with it — see "The
-     type scale" in CLAUDE.md, and the hyphenation limit in typography.css,
-     which is a measurement of the same column. */
-  /* One step down and one step up the ladder from the body size (1.43 ÷ 1.3765
-     and 1.43 × 1.3765), fixed like the body size — only the headings are
-     fluid. */
-  --font-size-small: 1.04rem;
-  --font-size-large: 1.97rem;
-  --font-size-h1: clamp(3.5rem, 18vw, 4.5rem);
-  --font-size-h2: clamp(3.16rem, 2.81rem + 1.44vw, 3.73rem);
-  --font-size-h3: clamp(2.22rem, 1.92rem + 1.24vw, 2.71rem);
-  --font-size-h4: clamp(1.56rem, 1.31rem + 1.03vw, 1.97rem);
-
-  /* How much page background the surface lays over the blob, so 100% − this
-     is how much of the disc's colour reaches the eye. This is the page-wide
-     sheet and nothing else — --glass-tint on body::after, which the header,
-     the post and the footer all lie under.
-
-     **There are two surfaces and the point is that they are unequal.** The
-     post lays --panel-opacity over the top of this one, so the blob reads at
-     80% of itself behind the header and 56% under the writing. Do not "fix"
-     the step at the rule; see the panel in layout.css.
-
-     One of the two levers on how intense the blob looks. The other is the
-     chroma the gradient is drawn at, now solved per hue — see
-     --blob-gradient. At this strength the worst hue keeps near-black text at
-     11.5:1. */
-  --glass-opacity: 20%;
-
-  /* The disc's own blur. A fourteenth of its widest lobe — the site's own
-     ratio, not a new one: it is what --glass-blur used on the panel until
-     2026-08-30, and what blurSigma() still applies to the card's disc in
-     og-images.js. Restoring it here puts the page and the card back in step,
-     which they had not been since the panel stopped filtering.
-
-     On the disc, so it reaches everywhere the disc goes — the header
-     included, which a backdrop-filter on main cannot. That is why it stays
-     here even though main filters as well.
-
-     The consequence is that under the post the disc is blurred twice: this,
-     and then --glass-blur below. They are **not** the same fraction — this is
-     a fourteenth and the panel is a seventh — so the post is softened
-     markedly more than the header. Gaussians compose in quadrature, and
-     blurSigma() in og-images.js composes both to match the card to the page.
-
-     A blur only means anything relative to what it is blurring: this is
-     measured against --blob-radius rather than the viewport, which is why it
-     followed on its own when the disc was resized. */
-  --blob-blur: calc(var(--blob-radius) * 1.15 / 14);
-
-  /* THE POST'S GLASS
-     ---------------------------------------------------------------------
-     Two numbers, both on main (layout.css), and between them the whole
-     separation between the header and the post: the body of the post is
-     frosted and tinted, the header is neither.
-
-     --panel-opacity is what actually does the obscuring, and the blur does
-     far less than its name suggests. Two measurements from the old panel say
-     so and neither has been overturned: at this blur ratio 83% of the blob's
-     colour still got through, the same as no blur at all; and blur alone
-     barely distinguishes the two surfaces wherever the blob is locally flat,
-     which is most of the page. The blur is what makes it read as glass; the
-     tint is what makes it read as separate.
-
-     A tint of --color-background, not a tone of its own. A lighter tone was
-     tried, to give the panel a surface it keeps where the blob isn't behind
-     it, and it does do that — but it reads as a light wash rather than
-     something transparent, which is the wrong trade. The panel is meant to
-     look like glass over the blob, so it takes the blob's absence with it.
-
-     30% is Ralph's, off a sweep of all 360 hues against the 20% page sheet.
-     The disc reads at 56% under the post against 80% behind the header, and
-     worst-case body text goes 8.43:1 to 10.11:1 with it. It also lifts the
-     worst-case visited link from 4.61:1 — a hair over AA — to 5.53:1, which
-     is the reason not to take this below 20%. */
-  --panel-opacity: 30%;
-
-  /* The panel's blur, on the same terms as --blob-blur above: a fraction of
-     the disc's widest lobe, so it follows the disc if the disc is ever
-     resized. A flat px value does not — it was 150px once, set against a
-     2100px lobe, and when the blob shrank to a disc the same 150px erased it.
-
-     **A seventh here against --blob-blur's fourteenth**, so the post is
-     softened twice as hard as the header. The divisor is the dial: 14 makes
-     the blur barely noticeable, 7 makes it the thing you see. Measured off
-     the built page: 25.6px at the phone floor, 47.3px at 1440x900, 56.8px at
-     1920x1080, the disc's own being half of each.
-
-     Kept as its own property rather than written as var(--blob-blur): two
-     different jobs, either tunable without the other. **Change this divisor
-     and change blurSigma() in og-images.js with it** — the card composes both
-     blurs in quadrature to match the page with its single one. */
-  --glass-blur: calc(var(--blob-radius) * 1.15 / 7);
-
-  /* The tint alone, named rather than spelt out at the one place it is used
-     (body::after), so a second painter has somewhere to read it from. */
-  --glass-tint: color-mix(in srgb, var(--color-background) var(--glass-opacity), transparent);
-
-  /* The gradient blob, as one value rather than inline on body::before, which
-     is the only thing that paints it. Named because the Open Graph card
-     carries its own copy of this recipe in JS, so this is where a second
-     painter belongs. The --blob-* inputs are set on :root every frame by
-     random-gradients.js and resolve where the value is *used*. */
-  /* Set in oklch, not hsl, because the hue rotates as the page scrolls
-     (HUE_SHIFT_PER_VIEWPORT in random-gradients.js) and hsl rotates unevenly:
-     at a fixed 90% saturation and 72% lightness the perceived lightness swings
-     between oklch L 0.635 and 0.954 around the wheel, which made a
-     constant-rate rotation look like it surged and stalled. Fixed L and C make
-     equal hue steps look equal.
-
-     Each chromatic layer's chroma now comes from random-gradients.js as
-     --blob-chroma-1/2, recomputed as the hue rotates: the most sRGB holds at
-     that layer's lightness *for the hue actually being drawn*. The literals
-     here are the no-JS fallbacks and are the old fixed values — the most any
-     hue could hold, which is what the tightest hue on the wheel allows
-     (nothing at L 0.99, 0.100 at 0.80, 0.126 at 0.74).
-
-     One number for all 360° was holding every other hue down to the worst
-     one's ceiling. The mean ceiling at L 0.74 is 0.166, and green and magenta
-     reach 0.20 and 0.22 — so following the boundary hue by hue is worth 61%
-     more chroma at the eye on average and better than double at 150°. The
-     lightnesses stay where they are: the all-hue ceiling *peaks* at
-     L 0.74–0.76 and falls away below, because the binding hue changes from
-     blue-purple to cyan there.
-
-     Same numbers in src/_11ty/og-images.js, which draws this disc into the
-     share card and mixes its foot into the overscroll colour. The favicon no
-     longer draws the disc — it is the "R" mark on a flat tile of that same
-     foot colour. */
-  /* The disc's base radius. Everything below is expressed as a fraction of
-     it — including the vertical offsets — so the shape holds its proportions
-     at any aspect ratio, where percentages of the viewport would stretch it.
-
-     vmin, not vw: the disc has to fit the *smaller* dimension to read as a
-     contained shape rather than a wash.
-
-     The floor is what a narrow phone gets — 32vmin of a 320px screen is only
-     102px — and it was raised 30% from 120px, so the disc stays a presence
-     there rather than a dot. It binds below 488px of viewport. */
-  --blob-radius: clamp(156px, 32vmin, 460px);
-
-  --blob-gradient:
-    /* One disc, and only the bottom layer is allowed an edge.
-       Earlier this was three lobes of equal weight, and each one drew its own
-       rim inside the shape — you could see the circles. Now the base carries
-       the silhouette and the two layers over it fade to nothing well before
-       their own edges, so they melt into it and the disc reads as a single
-       object with the colour travelling down it.
-       First layer listed paints on top. */
-
-    /* Highlight: a white bloom at the head, and deliberately achromatic —
-       white is in gamut at every hue, where a tinted near-white is not (L 0.94
-       caps at 0.028 chroma and L 0.96 at nothing at all). The tint comes from
-       the wash underneath; this layer only brings light. Eases to nothing over
-       its full radius so it leaves no rim. */
-    radial-gradient(
-      ellipse calc(var(--blob-radius) * 0.72 * var(--blob-scale, 1)) calc(var(--blob-radius) * 0.56 * var(--blob-scale, 1))
-        at calc(50% + var(--blob-x, 0px)) calc(50% + var(--blob-y, 0px) - var(--blob-radius) * 0.46),
-      oklch(0.99 0 0),
-      oklch(0.99 0 0 / 0.72) 40%,
-      oklch(0.99 0 0 / 0) 100%
-    ),
-    /* Wash: the first hue, sitting between the bloom and the base so the disc
-       runs white → hue one → hue two down its height. Lower and more
-       chromatic than the bloom (L 0.80 holds 0.100), because at the bloom's
-       lightness there is almost no colour to be had, and without this band
-       the white simply washes the first hue out. Edgeless, like the bloom. */
-    radial-gradient(
-      ellipse calc(var(--blob-radius) * var(--blob-scale, 1)) calc(var(--blob-radius) * 0.85 * var(--blob-scale, 1))
-        at calc(50% + var(--blob-x, 0px)) calc(50% + var(--blob-y, 0px) - var(--blob-radius) * 0.2),
-      oklch(0.8 var(--blob-chroma-1, 0.095) var(--blob-hue-1, 70) / 0.95),
-      oklch(0.8 var(--blob-chroma-1, 0.095) var(--blob-hue-1, 70) / 0.55) 45%,
-      oklch(0.8 var(--blob-chroma-1, 0.095) var(--blob-hue-1, 70) / 0) 100%
-    ),
-    /* Base: the second hue at full strength — this one carries the silhouette,
-       holding flat and then feathering over the last quarter of its radius */
-    radial-gradient(
-      ellipse calc(var(--blob-radius) * 1.15 * var(--blob-scale, 1)) calc(var(--blob-radius) * var(--blob-scale, 1))
-        at calc(50% + var(--blob-x, 0px)) calc(50% + var(--blob-y, 0px) + var(--blob-radius) * 0.08),
-      oklch(0.74 var(--blob-chroma-2, 0.118) var(--blob-hue-2, 135)),
-      oklch(0.74 var(--blob-chroma-2, 0.118) var(--blob-hue-2, 135) / 0.85) 68%,
-      oklch(0.74 var(--blob-chroma-2, 0.118) var(--blob-hue-2, 135) / 0) 92%
-    );
 
   /* Layout */
-  /* 65 characters, spelt out rather than written 65ch. It was spelt out
-     because the supergraphic read this value too and ch could not survive the
-     trip — a custom property is substituted as tokens and its units resolve
-     at the element that *uses* it — and it stays spelt out now the graphic is
-     gone, because the arithmetic is a length that does not depend on which
-     face is loaded: 65ch narrows and widens as Volksans replaces the fallback,
-     and this does not.
+  /* The width of .container, padding included — so the text column is this
+     less two --page-margin.
 
-     0.54 is Volksans' "0" advance, and it is what ch means here: measured off
-     the face at 1000px it is exactly 540/1000, and the column this computes
-     comes out 730.08px against the 730.078px that 65ch actually rendered —
-     two thousandths of a pixel, which is Chrome rounding the glyph advance to
-     its subpixel grid. Remeasure if the face or --font-size-base changes. */
-  --content-width: calc(65 * 0.54 * var(--font-size-base));
-  --side-padding: 1rem;
-  /* The column's left inset — where every line of text on the site starts,
-     measured from the edge of .container's box. Named because
-     media-queries.css narrows it below 30em by setting it here, so the change
-     reaches .container's padding without a second declaration of the padding
-     itself.
+     **A literal, where it used to be `calc(65 * 0.54 * var(--font-size-base))`
+     — 65 characters of Volksans spelt out as arithmetic.** That computed
+     803.088px, and a column of 702.4px: a fractional width, which puts the
+     column's own edges on fractions of a pixel. 50rem is 800px, so the column
+     is exactly 700px at every viewport wide enough to reach the cap, which is
+     2.4px narrower than before and the same measure to the eye.
 
-     In rem, not the em .container's own declaration used to carry: an em
-     would resolve against whatever element read the value, which was the
-     trap when the supergraphic read it too. 1.5 × the body size is what the
-     em spelt out, so this computes to the same 2.95rem it always did. */
-  --container-padding-left: calc(var(--side-padding) + 1.5 * var(--font-size-base));
-  /* How much of the hero is left showing when a post opens (auto-scroll.js
-     reads this). Zero puts the hero's bottom edge exactly on the top of the
-     viewport, which is where a post link should land you; raise it to leave a
-     sliver of the hero in view instead. */
-  --post-pin-offset: 0px;
+     The character-count derivation is not lost, only no longer the source of
+     the number: 700px at the 22px body size is 59 characters of Volksans,
+     whose "0" advance is 0.54em. */
+  --content-width: 51rem;
+
+  /* THE PAGE MARGINS, AND THE NUMBER GUTTER
+     ----------------------------------------------------------------------
+     **The left margin holds a column of figures, and is measured from them.**
+     Every heading in a week note carries its number out here — the week note
+     number beside the title, the section number beside an h2, section and
+     sub-section beside an h3 — so the margin is not an arbitrary inset any
+     more: it is one character of air, the width of "00.00", and half a
+     character before the text starts.
+
+     **The unit is one tabular digit at the small size**, measured in the
+     browser in the real face at weight 400: 8.4063px below 600px and
+     9.6094px above. Every value below is that unit, rounded to a whole pixel.
+
+       below 600px   8 + 38 + 4 = 50px left,  2 chars = 17px right
+       600px and up  10 + 43 + 5 = 58px, both sides
+
+     **The two steps differ in kind, not just in size.** Below 600px the
+     margins are asymmetric: a phone has no room to spare, so the gutter is
+     paid for on the left only and the right is trimmed to two characters.
+     At 600px and above they are equal, which is what keeps the text column
+     centred in the viewport while the figures still hang in the left margin.
+     Ralph's call, 2026-12-07.
+
+     **The cost, measured:** the column at 375px goes 335px to 308px — 37
+     characters a line to 34.5. At 320px it is 280 to 253, which is 28
+     characters and the narrowest the site gets. Desktop is unchanged: the
+     column is still exactly 700px, because --content-width was moved from
+     50rem to 51rem to absorb the wider padding. */
+  --page-margin-left: 3.125rem;
+  --page-margin-right: 1.0625rem;
+
+  /* The slot the figures sit in: the rendered width of "00.00" at the small
+     size with tabular figures, rounded up to a whole pixel, so the widest
+     number the site can print never clips. Measured, not calculated — 37.25px
+     below 600px and 42.5625px above.
+
+     The gap is half a character, which is what Ralph asked for and is tight
+     on purpose: the figures sit against the column rather than beside it. */
+  --heading-number-width: 2.375rem;
+  --heading-number-gap: 0.25rem;
+
+  /* HOW FAR THE FIGURE DROPS TO MEET ITS HEADING'S BASELINE
+     ---------------------------------------------------------------------
+     **These are measured, and they are the one place the gutter uses a
+     number rather than a relationship.** The figure used to be a grid item
+     inside its heading, baseline-aligned by the browser, which needed no
+     value at all. It cannot be any more: a sticky element only stays put
+     while its containing block is on screen, so the figure had to move out
+     of the heading and into the section — and a block in the section's flow
+     has no way to ask where the heading's first baseline is.
+
+     Measured in the browser, in the real face, as the distance from a
+     block's border-box top to its first baseline:
+
+                     375px   1440px
+       small size      14      17
+       h1 (title)      36      57        drop = 22      drop = 40
+       h2 (section)    28      42        drop = 14      drop = 25
+       h3 (standfirst) 23      30        drop =  9      drop = 13
+       body copy       18      23        drop =  4      drop =  6
+
+     All whole pixels, as everything here is. They are the difference between
+     the two line boxes, which is a property of the face and the two sizes —
+     so **re-measure them if --font-size-small, --font-size-title,
+     --font-size-section, --font-size-standfirst or --font-size-body ever
+     changes**, the same way --heading-number-width has to be re-measured.
+     Giving the figure the heading's own leading instead was tried first and
+     does not work: it lands 6px high on an h2 at 375 and 10px high at 1440,
+     because the two sizes put their baselines at different places inside the
+     same line.
+
+     --number-drop-body is the last of them and the only one not beside a
+     heading: it puts the footnote mark in the gutter on the first line of
+     its footnote, which is body copy. The gap is small enough there that the
+     leading trick nearly works — body leading lands the mark 1px high at 375
+     and 2px at 1440 — but "nearly" is not what the other four do, so it
+     takes a measured drop like them. */
+  --number-drop-body: 0.25rem;
+  --number-drop-h1: 1.375rem;
+  --number-drop-h2: 0.875rem;
+  --number-drop-h3: 0.5625rem;
+}
+
+/* THE SECOND STEP
+   ------------------------------------------------------------------------
+   One switch, at 600px. Eight of the tokens above change here and nothing
+   else does; --letter-spacing-title and the two space tokens' relationship
+   to the line are the same on both sides.
+
+   600px in px, not em: it is a viewport width, and the two are only equal at
+   the default root size. A reader who has set larger text should not also
+   move the breakpoint.
+
+   A plain min-width query rather than anything cleverer, because a media
+   query condition cannot read a custom property — var() is not resolved when
+   conditions are evaluated. The site used to compute two breakpoints in the
+   build and substitute them into the stylesheet for exactly that reason;
+   both belonged to the fitted title and went with it. */
+@media (min-width: 600px) {
+  :root {
+    --font-size-body: 1.375rem;
+    --line-height-body: 2rem;
+    --space-line: 2rem;
+    --space-half-line: 1rem;
+    --space-eighth-line: 0.25rem;
+
+    --font-size-small: 1rem;
+    --line-height-small: 1.5rem;
+
+    --font-size-standfirst: 2rem;
+    --line-height-standfirst: 2.5rem;
+
+    --font-size-section: 3rem;
+    --line-height-section: 3.375rem;
+
+    --font-size-title: 4.5rem;
+    --line-height-title: 4.25rem;
+    /* The text column, not a measure of its own. The title sits inside
+       .container, so this resolves to the column's content box — 700px at
+       1440 — and the title and the body copy break on the same width. */
+    --title-max-width: var(--content-width);
+
+    --page-margin-left: 3.625rem;
+    --page-margin-right: 3.625rem;
+
+    --heading-number-width: 2.6875rem;
+    --heading-number-gap: 0.3125rem;
+
+    --number-drop-body: 0.375rem;
+    --number-drop-h1: 2.5rem;
+    --number-drop-h2: 1.5625rem;
+    --number-drop-h3: 0.8125rem;
+  }
 }

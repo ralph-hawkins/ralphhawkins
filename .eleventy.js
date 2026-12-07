@@ -28,20 +28,6 @@ module.exports = function(eleventyConfig) {
   eleventyConfig.addFilter("xmlEscape", feedFilters.xmlEscape);
   eleventyConfig.addFilter("latestUpdate", feedFilters.latestUpdate);
 
-  // Same slug→hue seed the OG images use, so a post's live blob colours match
-  // its share card (random-gradients.js reads this off <html data-blob-hue>).
-  eleventyConfig.addFilter("blobHue", require("./src/_11ty/og-images.js").hueFromSlug);
-
-  // Per-post SVG favicon in the same seeded colours, as a data URI.
-  eleventyConfig.addFilter("blobFavicon", require("./src/_11ty/og-images.js").faviconDataUri);
-
-  // The post's own colour, undiluted — what the colophon reports. The 20%
-  // chrome tint below is too washed to tell one post from another.
-  eleventyConfig.addFilter("postColor", require("./src/_11ty/og-images.js").postColor);
-
-  // Browser-chrome theme colour: 20% tint of the post's blob hue.
-  eleventyConfig.addFilter("blobOverscroll", require("./src/_11ty/og-images.js").overscrollColor);
-
   // Version + publish metadata derived from git history: the first commit
   // where a post exists without preview: true is v1.0 and sets the publish
   // timestamp; every later commit touching the file bumps the minor version
@@ -50,18 +36,15 @@ module.exports = function(eleventyConfig) {
   eleventyConfig.addFilter("postVersion", postVersion);
   eleventyConfig.on("eleventy.before", resetCacheIfNewCommits);
 
-  // The post poster's display size, solved per title off the real face — the
-  // 54 titles run 4 to 50 characters and no single size serves that. Returns
-  // the size as a fraction of the sheet width (so the poster is one shape at
-  // every viewport), the line count, how far the longest word crops, and the
-  // arrangement that line count implies. See src/_11ty/title-fit.js.
-  eleventyConfig.addFilter("posterFit", require("./src/_11ty/title-fit.js").posterFit);
-
   // Markdown footnotes ([^1] syntax). The caption override drops the default
   // [n] brackets so the reference is a bare superscript digit — see footnote
   // styles in components.css.
   eleventyConfig.amendLibrary("md", (md) => {
     md.use(require("markdown-it-footnote"));
+    // Groups each ## (and each ### inside it) with the blocks that follow it,
+    // so a heading's number has something to stay put inside while the reader
+    // scrolls the section. See src/_11ty/section-wrap.js for why.
+    require("./src/_11ty/section-wrap.js")(md);
     md.renderer.rules.footnote_caption = (tokens, idx) => {
       let n = String(tokens[idx].meta.id + 1);
       if (tokens[idx].meta.subId > 0) n += `:${tokens[idx].meta.subId}`;
@@ -70,7 +53,7 @@ module.exports = function(eleventyConfig) {
     md.renderer.rules.footnote_block_open = () =>
       '<hr class="footnotes-sep">\n' +
       '<section class="footnotes">\n' +
-      '<h3>Foot notes</h3>\n' +
+      '<h3 class="footnotes-title">Foot notes</h3>\n' +
       '<ol class="footnotes-list">\n';
   });
 

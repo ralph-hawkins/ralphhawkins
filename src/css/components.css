@@ -1,41 +1,73 @@
-/* Glass background shared with main — see layout.css. */
+/* THE FOOTER
+   ------------------------------------------------------------------------
+   Three groups — "More week notes", "Other", "Contact me" — separated by two
+   lines and, twice, by a rule. The headings are body size at 600 like every
+   other heading on the site, and sit tight on the list below them: a group is
+   one block, so the space goes between groups and not inside one.
+
+   Four lines at the foot of the page, and the last group's own two taken off
+   so the gap is four and not six. */
 footer {
-  padding-bottom: var(--spacing-xl);
-}
-
-footer > hr:first-child {
-  margin-top: 0;
-}
-
-footer h2 {
-  font-size: var(--font-size-h3);
-  line-height: 1.15;
-  margin-bottom: 0.5lh;
-}
-
-/* A heading straight after a footer hr: drop the h2's own top padding so
-   the gap is just the hr's bottom margin, not both stacked. */
-footer .container > h2:first-child {
-  padding-top: 0;
+  padding-bottom: calc(4 * var(--space-line));
 }
 
 footer ul {
   list-style-type: none;
   padding: 0;
+  margin-bottom: calc(2 * var(--space-line));
 }
 
-/* Prev/next post navigation */
+/* The footer's lists are spaced like a post's bullets, not like the site's
+   other navigation lists: an eighth of a line above every item, including
+   the first, and nothing below. Ralph's call, 2026-12-07 — the groups read
+   as one block under their label rather than as loose links.
+
+   **The notes list keeps the half line** and is still on the `li` rule in
+   typography.css. Its rows carry a date, a title and a description each, so
+   they are entries rather than a list of links, and the month heading above
+   them is set half a line off to sit in that same rhythm.
+
+   Above rather than below, like the post bullets and for the same reason:
+   the gap is a property of the item, so the first one gets it too. It
+   collapses up through the ul's top edge and meets the label's zero, so the
+   label sits an eighth off its list exactly as a paragraph does in a post.
+
+   **Measured before shipping, because these are tap targets.** The links
+   are 21px tall on a phone with 8px of clear space, which is 29px centre to
+   centre — over the 24px that WCAG 2.2's target-size rule (2.5.8, AA) asks
+   for under its spacing exception. It was 39px at the half line, so this
+   spends most of the headroom; it is the number to re-measure if the footer
+   type ever gets smaller.
+
+   Nothing below, so the two-line gap between groups is footer ul's own
+   margin and nothing adds to it. */
+footer li {
+  margin-top: var(--space-eighth-line);
+  margin-bottom: 0;
+}
+
+footer hr {
+  margin-bottom: calc(2 * var(--space-line));
+}
+
+footer > .container:last-child > :last-child {
+  margin-bottom: 0;
+}
+
+/* Prev/next post navigation. Two lines below it, because the "Other" heading
+   follows and this is the end of a group. */
 .post-nav {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
-  column-gap: var(--spacing-m);
-  row-gap: var(--spacing-m);
+  column-gap: var(--space-line);
+  row-gap: var(--space-line);
+  margin-bottom: calc(2 * var(--space-line));
 }
 
 .post-nav-link {
   position: relative;
-  flex: 0 0 calc(50% - var(--spacing-m) / 2);
+  flex: 0 0 calc(50% - var(--space-line) / 2);
 }
 
 .post-nav p {
@@ -47,36 +79,144 @@ footer ul {
   margin: 0;
 }
 
-/* Version + publish-time colophon at the foot of a post, fed from git
-   history (see src/_11ty/post-versions.js): a label above a key/value grid
-   (dt left column, dd right). Static — the facts are always on show. */
+/* HANGING MARKERS
+   ------------------------------------------------------------------------
+   The prev/next arrows and the footnote numbers hang outside the column, so
+   the text they belong to stays aligned with the body copy.
+
+   **They hang by the gutter's own offset, so they share the heading numbers'
+   left edge.** Ralph's call, 2026-12-07: once the headings put a column of
+   figures in the left margin, a marker 15px off that column read as an
+   accident. One expression, used by both rules here and by the heading grid
+   in typography.css — the slot plus its gap, which is 42px below 600px and
+   48px above.
+
+   **This replaced a `max()` guard, and is safer than it was.** The offset
+   used to be 1.5em, with max() clamping it to the page margin so the glyph
+   could not fall off the screen: measured at 375px before that guard, the
+   arrow's left edge landed at −7px and half of it was outside the viewport,
+   which scrollWidth cannot see. The guard is no longer needed, because the
+   left margin is now *defined* as one character plus the slot plus its gap —
+   so a marker offset by the slot plus the gap lands exactly one character
+   inside the page, by construction rather than by clamp. Measured after:
+   x=8 at 375px, x=322 at 1440px, the same edge as every heading number.
+
+   **The footnote numbers now share the type as well**, so the gutter reads
+   as one column of figures rather than as one alignment: the small size,
+   --color-text-secondary, tabular, on their footnote's first baseline.
+   Ralph's call, 2026-12-07. See the footnote rules below.
+
+   **The arrow is the one marker that does not**, and should not: it is a
+   link, so it keeps the link colour and the body size that go with being
+   something to press. What it shares with the footnote numbers is the
+   right-alignment, for the reason below.
+
+   The inline reference in the text — sup.footnote-ref — did not change with
+   the number in the margin. It takes the browser's `font-size: smaller` off
+   the body, so it is 18.3333px at 1440 and is the site's one fractional font
+   size. Giving it --font-size-small would fix both at once; it is Ralph's
+   call, not a tidy-up, because it changes how a reference looks.
+
+   Weight 600, where it was `bold`; the Bold face is no longer loaded. */
+/* **The arrow is right-aligned in the slot, where a number is left-aligned.**
+   Ralph's call, 2026-12-07. A figure is read as a column, so it wants its
+   left edge; an arrow points at the thing beside it, so it wants to sit as
+   close to that thing as the gap allows. The box is still the slot and still
+   starts on the shared edge — only the glyph inside it moves to the far end.
+
+   width + text-align rather than a second offset, so there is still one
+   expression for where the gutter starts and the slot stays the same box as
+   every other marker's. */
+.post-nav-prev::before {
+  position: absolute;
+  left: calc(-1 * (var(--heading-number-width) + var(--heading-number-gap)));
+  width: var(--heading-number-width);
+  text-align: right;
+  color: var(--color-link);
+  font-weight: 600;
+  content: "←";
+  transition: transform var(--duration-small) var(--easing-standard);
+}
+
+/* Anchored to the end of the first line of the link text, which CSS cannot
+   measure — src/js/post-nav-arrow.js takes a Range over the link and passes
+   the offset in as --arrow-x. */
+.post-nav-next::after {
+  position: absolute;
+  top: 0;
+  left: calc(var(--arrow-x, 100%) + 0.4em);
+  color: var(--color-link);
+  font-weight: 600;
+  content: "→";
+  transition: transform var(--duration-small) var(--easing-standard);
+}
+
+/* The arrow leans the way the link goes when the reader is on it. Only the
+   arrow moves: it is a pseudo-element outside the text, so the words stay
+   exactly where they were and nothing reflows.
+
+   Both marks are absolutely positioned, so a transform here cannot push
+   anything else around.
+
+   Focus applies everywhere; hover only where there is a pointer, so a tap
+   does not leave the arrow stuck out. */
+.post-nav-prev:focus-visible::before {
+  transform: translateX(calc(-1 * var(--arrow-shift)));
+}
+
+.post-nav-next:focus-visible::after {
+  transform: translateX(var(--arrow-shift));
+}
+
+@media (hover: hover) {
+  .post-nav-prev:hover::before {
+    transform: translateX(calc(-1 * var(--arrow-shift)));
+  }
+
+  .post-nav-next:hover::after {
+    transform: translateX(var(--arrow-shift));
+  }
+}
+
+/* The arrows hold still. See the note in base.css: the underline still
+   thickens because it says which link you are on, where the arrow only
+   decorates a link the reader has already found. */
+@media (prefers-reduced-motion: reduce) {
+  .post-nav-prev::before,
+  .post-nav-next::after {
+    transition: none;
+  }
+
+  .post-nav-prev:hover::before,
+  .post-nav-prev:focus-visible::before,
+  .post-nav-next:hover::after,
+  .post-nav-next:focus-visible::after {
+    transform: none;
+  }
+}
+
+/* THE POST COLOPHON
+   ------------------------------------------------------------------------
+   The facts about the post at the foot of it, fed from git history (see
+   src/_11ty/post-versions.js): a label, then a key/value grid.
+
+   No margin of its own. One line above it comes from the rule's own bottom
+   margin, and the four lines below come from main's padding — which every
+   page wants, not only a post. The label is a plain h2 and takes the one
+   heading rule, which is a line of space below it. */
 .post-colophon {
-  margin: 0 0 2lh;
+  margin: 0;
 }
 
-/* An h2 in the outline, set at body size — the same split the rest of the
-   site makes (see .page-title, footer h2, .post-content h2). The colophon is
-   a section of the article, peer to the body's h2s and the footer's, so it
-   takes that level; h3 would file it under whatever section happens to run
-   last. Only the display sizing is undone; the 600 weight is left to the
-   shared h1–h6 rule, so the label carries the same weight as every other
-   title. The grid below has its own top margin, so the label adds none. */
-.post-colophon-label {
-  font-size: var(--font-size-base);
-  line-height: var(--line-height-base);
-  padding-top: 0;
-  margin-bottom: 0;
-}
-
-/* The label/value table itself, shared by the post colophon and the site
-   colophon page (/colophon/) so both read as the same kind of record.
-   Tabular figures keep version numbers, weights and word counts in column. */
+/* The label/value table itself. Tabular figures keep the week note numbers,
+   page weights and word counts in column. */
 .colophon-list {
   display: grid;
   grid-template-columns: max-content 1fr;
-  column-gap: var(--spacing-m);
-  margin: var(--spacing-s) 0 0;
+  column-gap: var(--space-line);
+  margin: 0;
   font-size: var(--font-size-small);
+  line-height: var(--line-height-small);
   font-variant-numeric: tabular-nums;
 }
 
@@ -84,24 +224,18 @@ footer ul {
   margin: 0;
 }
 
-.post-nav-prev::before {
-  position: absolute;
-  left: -1.5em;
-  color: var(--color-link);
-  font-weight: bold;
-  content: "←";
+/* The rule above the colophon. The four lines above it are .post-content's
+   padding; one line below it to the label. */
+.colophon-rule {
+  margin-bottom: var(--space-line);
 }
 
-.post-nav-next::after {
-  position: absolute;
-  top: 0;
-  left: calc(var(--arrow-x, 100%) + 0.4em);
-  color: var(--color-link);
-  font-weight: bold;
-  content: "→";
-}
-
-/* All notes page post list */
+/* THE NOTES LIST
+   ------------------------------------------------------------------------
+   Year headings and month headings both take the scale in typography.css —
+   standfirst size for the year, body size for the month. The only thing
+   added here is the month's rule, and the entries are unchanged: date, dash,
+   linked title, and the description indented to align with the title. */
 .post-list {
   list-style-type: none;
   padding: 0;
@@ -111,11 +245,11 @@ footer ul {
   position: relative;
   display: flex;
   align-items: baseline;
-  gap: 0.5rem;
+  gap: var(--space-half-line);
 }
 
 .post-list li .post-description {
-  margin: 0 0 0.5rem;
+  margin: 0 0 var(--space-half-line);
 }
 
 .post-list li .date {
@@ -126,10 +260,23 @@ div.year-group:not(:last-of-type) {
   border-bottom: var(--hairline);
 }
 
+/* One line of space above the rule and one below it.
+   **The rule stands in for the level's own space above**, so this is one of
+   two places the month heading departs from the h3 scale: a line, the rule, a
+   line reads as a cleaner break than two lines and a rule inside them.
+
+   The other is the half line below it. The scale gives an h3 nothing below,
+   so the heading sits straight on what it introduces — right in a post, where
+   the next thing is a paragraph, and wrong here, where the next thing is the
+   first row of a list whose rows are half a line apart. At zero the month
+   read as the first entry's own line rather than as a heading over all of
+   them. Half a line is what the rows already use, so the month now sits in
+   the list's own rhythm instead of above it or inside it. */
 div.month-group h3 {
-  font-size: var(--font-size-base);
-  margin-bottom: 8px;
   border-top: var(--hairline);
+  margin-top: var(--space-line);
+  padding-top: var(--space-line);
+  margin-bottom: var(--space-half-line);
 }
 
 /* Footnotes (markdown-it-footnote). Plain superscript digits for the inline
@@ -155,20 +302,51 @@ sup.footnote-ref {
   position: relative;
 }
 
-/* The number hangs in the margin like the footer's post-nav arrows
-   (.post-nav-prev::before) — the note text stays aligned with body text. */
+/* The number hangs in the margin like the post-nav arrows above, on the same
+   edge and by the same expression. .footnotes-list sets padding-left: 0, so
+   the item's left edge is the column's and the offset means the same thing
+   here as it does there.
+
+   **Set like the heading figures, and right-aligned in the slot.** Ralph's
+   call, 2026-12-07: the gutter reads as one column of figures rather than as
+   one alignment, so this takes the small size, --color-text-secondary, and
+   tabular figures from them. Right-aligned like the arrow rather than
+   left-aligned like a heading number, and for the arrow's reason — a
+   reference mark points at the line beside it, so it sits as close to that
+   line as the gap allows, where a heading's number is read down a column and
+   wants its left edge.
+
+   **--number-drop-body is what puts it on the first line of its footnote**,
+   and it is the same mechanism the heading figures use. The mark is
+   absolutely positioned at its static position, so its box top is the item's
+   first line box — but the small size and body copy put their baselines at
+   different depths inside a line, so the mark lands 4px high at 375 and 6px
+   at 1440 without it. Giving it the body's leading instead gets closer than
+   that trick does on a heading, but still misses by 1px and 2px, which is
+   not what the other four markers do. Measured after: 0.00px at both steps.
+
+   The padding costs nothing here because the mark is out of the flow. */
 .footnote-item::before {
   content: counter(footnote);
   position: absolute;
-  left: -1.5em;
+  left: calc(-1 * (var(--heading-number-width) + var(--heading-number-gap)));
+  width: var(--heading-number-width);
+  padding-top: var(--number-drop-body);
+  text-align: right;
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-small);
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
 }
 
 .footnote-item p {
-  margin-bottom: var(--spacing-s);
+  margin-bottom: var(--space-half-line);
 }
 
 /* For content that should exist for the accessibility tree but not the eye,
-   e.g. the graphic-design page's h1 (its visible intro lives in the hero). */
+   e.g. the graphic-design page's h1 — the page names itself in the running
+   head's second line, so a visible heading would say it twice. */
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -180,21 +358,22 @@ sup.footnote-ref {
   white-space: nowrap;
 }
 
-/* Skip link */
+/* Skip link. Small print, like the colophon and the figure captions. */
 .skip-link {
   position: absolute;
-  top: -40px;
-  left: 6px;
+  top: calc(-2 * var(--space-line));
+  left: var(--space-half-line);
   background: var(--color-text);
   color: white;
-  padding: 8px;
+  padding: var(--space-half-line);
   text-decoration: none;
   z-index: 1000;
-  font-size: 0.9rem;
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-small);
 }
 
 .skip-link:focus {
-  top: 6px;
+  top: var(--space-half-line);
   background: var(--color-focus);
   color: var(--color-text);
 }

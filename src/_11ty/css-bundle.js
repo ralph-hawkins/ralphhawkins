@@ -87,24 +87,20 @@ function tidy(css) {
 
 // Values the stylesheet cannot work out for itself.
 //
-// A media query condition cannot read a custom property — var() is not
-// resolved when conditions are evaluated — so the one breakpoint the post
-// poster needs would have to be a literal, and a literal would silently fall
-// out of step with the geometry the moment --font-size-base moved. It is
-// computed in poster-grid.js from the same four constants the geometry uses
-// and substituted here, the same way page-weight.js fills in the colophon's
-// Weight row.
+// **There are none at the moment, and the check is what is left.** There were
+// two: the poster's wing breakpoint and the width at which the masthead
+// stopped stacking, both computed in poster-grid.js from the body size,
+// because a media query condition cannot read a custom property — var() is
+// not resolved when conditions are evaluated. Both belonged to the fitted
+// title and went with it. The site's one remaining breakpoint is a literal
+// 600px, which is a round number somebody chose rather than a length derived
+// from the type, so nothing has to follow anything.
 //
-// Unsubstituted tokens are a build error rather than something a reader finds
-// in a stylesheet: a leftover @@NAME@@ makes the whole rule invalid, which
-// would quietly drop the arrangement it guards.
+// The guard stays. An unsubstituted token is a build error rather than
+// something a reader finds in a stylesheet: a leftover @@NAME@@ makes the
+// whole rule invalid, which drops it silently.
 function substitute(css) {
-  // poster-layouts.js used to be validated here — it threw if any two cells on
-  // the sheet met, since an overlap with no masks is an overprint. Both the
-  // table and the check went on 2026-08-31 with the grid they described.
-  const tokens = {
-    ...require("./poster-grid.js").tokens,
-  };
+  const tokens = {};
   for (const [token, value] of Object.entries(tokens)) {
     css = css.split(token).join(value);
   }

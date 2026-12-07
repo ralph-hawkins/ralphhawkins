@@ -1,12 +1,30 @@
-/* Gallery Styles */
+/* The gallery on /graphic-design/.
+   ------------------------------------------------------------------------
+   Nothing here sizes type: the item titles are h2s and take the one heading
+   rule in typography.css, and the dates are body copy.
 
+   **The 40em query is gone.** Every gap below is a multiple of --space-line,
+   which already steps from 26px to 32px at 600px — so the spacing gets
+   tighter on a phone on its own, which is what that query was for. It was
+   also a second breakpoint on a site that now has exactly one. */
+
+/* No margin of its own. The gap from the page heading to the first item is
+   the item title's own three lines, from --space-above-h2, which collapses
+   up through this block and the item to meet the heading's bottom margin.
+   The notes list gets its gap the same way, from the year heading. */
 .gallery {
   width: 100%;
 }
 
+/* Four lines between one item and the next — two of margin and two of
+   padding, which is how it was already written. There is no rule line
+   between items; the space is the separation.
+
+   The next item's h2 adds nothing: its three lines collapse against these
+   four and the larger wins, so items stay four lines apart. */
 .gallery-item {
-  margin-bottom: var(--spacing-xl);
-  padding-bottom: var(--spacing-xl);
+  margin-bottom: calc(2 * var(--space-line));
+  padding-bottom: calc(2 * var(--space-line));
 }
 
 .gallery-item:last-child {
@@ -14,43 +32,24 @@
   padding-bottom: 0;
 }
 
-.gallery-images {
-  margin: var(--spacing-l) 0;
-}
-
+.gallery-images,
 .gallery-images-group {
-  margin: var(--spacing-m) 0;
+  margin: var(--space-line) 0;
 }
 
 .gallery-image {
   display: block;
   width: 100%;
   height: auto;
-  margin-bottom: var(--spacing-l);
+  margin-bottom: var(--space-line);
 }
 
-/* Smaller gaps between grouped images */
+/* Images that belong together sit half a line apart, so the group reads as
+   one item rather than several. */
 .gallery-images-group .gallery-image {
-  margin-bottom: var(--spacing-s);
+  margin-bottom: var(--space-half-line);
 }
 
 .gallery-images-group .gallery-image:last-child {
   margin-bottom: 0;
-}
-
-/* Responsive adjustments */
-@media (max-width: 40em) {
-  .gallery-item {
-    margin-bottom: var(--spacing-l);
-    padding-bottom: var(--spacing-l);
-  }
-
-
-  .gallery-image {
-    margin-bottom: var(--spacing-m);
-  }
-
-  .gallery-images-group .gallery-image {
-    margin-bottom: var(--spacing-xs);
-  }
 }

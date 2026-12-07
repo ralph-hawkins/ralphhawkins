@@ -1,17 +1,13 @@
-/* Heading sizes are fluid via the --font-size-* clamps in variables.css —
-   no breakpoint overrides. */
+/* **This file is nearly empty on purpose, and that is the change.**
 
-/* Additional mobile adjustments for small screens */
-@media (max-width: 30em) {
-  /* For very small screens, adjust the spacing slightly. Set on the variable
-     rather than on .container, so anything else that aligns to the column's
-     inset moves with it instead of staying behind at the wider value. */
-  :root {
-    --container-padding-left: calc(var(--side-padding) + 1.2 * var(--font-size-base));
-  }
+   It used to hold the one breakpoint that narrowed the column's inset below
+   30em, back when heading sizes were fluid clamps and this was the only
+   query on the site. Both of those are gone: the type scale now steps once at
+   600px, and that step lives with the tokens in variables.css, where the
+   values it changes are declared. A reader looking for what changes at 600px
+   should find it next to what it changes, not in a file at the end of the
+   cascade.
 
-  /* Arrow stays visible but not too far left */
-  .post-nav-prev::before {
-    left: -1.2em;
-  }
-}
+   The import order still puts this last, so anything genuinely responsive
+   that cannot live with its own rule has somewhere to go. Nothing does
+   today. */

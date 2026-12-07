@@ -1,195 +1,150 @@
+/* THE TEXT COLUMN
+   ------------------------------------------------------------------------
+   One inset, the same on both sides, and the same on every page. It used to
+   be two different lengths — a left inset from a variable that a media query
+   narrowed below 30em, and a right one spelt out as `calc(var(--side-padding)
+   + 1.5em)` — so the column was not centred in the viewport on a phone, and
+   nothing on the page could be centred against it either.
+
+   --page-margin is 20px below 600px and 50px above, and --content-width is
+   50rem, so the text column is exactly 700px wherever the viewport is wide
+   enough to reach the cap and viewport − 40px below that. 335px at 375px of
+   viewport, which is the figure this was checked against. */
 .container {
   position: relative;
   max-width: var(--content-width);
   margin: 0 auto;
-  /* Left from a variable, right still spelt out here: media-queries.css
-     narrows the left inset on small screens by setting the variable. See
-     --container-padding-left in variables.css for why it is in rem. */
-  padding: 0 calc(var(--side-padding) + 1.5em) 0 var(--container-padding-left);
+  /* Asymmetric below 600px — the left margin carries the number gutter — and
+     equal above it, which is what centres the column on a desktop. Both
+     tokens; see variables.css for how they are measured. */
+  padding-right: var(--page-margin-right);
+  padding-left: var(--page-margin-left);
   width: 100%;
 }
 
-/* The tint is one page-wide sheet (body::after in base.css), not a surface
-   each of header, main and footer carries for itself. main lays its own glass
-   over the top of that sheet — see the panel below — and that is the only
-   surface any of the three has of its own. */
-
 /* Keep the class name. excerpt.js matches the literal string
    `<div class="post-content">` to find where the writing starts, so renaming
-   this silently degrades every generated meta description. */
+   this silently degrades every generated meta description.
+
+   Four lines between the end of the writing and the colophon's rule, and the
+   last child's own margin is taken off so the gap is those four lines
+   whatever a post happens to end on — a paragraph (one line), a list (one
+   line, made of the last item's half and the list's half), an image, or a
+   heading. Without that the gap would be 4, 5 or 4.5 lines depending on the
+   post. */
 .post-content {
-  padding-bottom: var(--spacing-xl);
+  padding-bottom: calc(4 * var(--space-line));
 }
 
-header {
-  /* The height is on the container below, not here, because that is the
-     element the masthead's paragraphs are children of and the grid has to be
-     on their parent.
+/* The sections the build wraps around each heading are plain blocks, so a
+   trailing margin inside one collapses straight out through its bottom edge
+   and would add to the four lines above. Zeroing the last child of every
+   section is safe as well as necessary: where a section is followed by
+   another, the next one's own three lines are the larger margin and win
+   either way. */
+.post-content > :last-child,
+.post-content .note-section > :last-child,
+.post-content .note-subsection > :last-child {
+  margin-bottom: 0;
+}
 
-     poster.css uses 62.5svh for the poster's landscape sheet. That is an
-     unrelated number that happens to resemble the ones here; do not "tidy"
-     the two to match. */
+/* THE RUNNING HEAD
+   ------------------------------------------------------------------------
+   The name and the intro, both at body size, on the left edge of the text
+   column: a line of space above the name, a line between it and the intro, a
+   line below the intro, and then the rule that opens main. Four gaps, all one
+   line, and the header comes out 234px tall on a phone and 256px on a
+   desktop.
+
+   **Every page has it.** Until 2026-12-07 the notes list, the gallery and the
+   404 carried a masthead instead — the name at --font-size-title in a grid of
+   three equal thirds of the screen, nine tenths of the viewport tall, the
+   first third empty. All of that is gone: one header, one set of spacing on
+   the line grid, and the page's furniture stays where it is as a reader moves
+   between a post and the list.
+
+   The two outer gaps are on the container rather than on the name, so they
+   belong to the header rather than to the name. header is a flex item of
+   body, which makes it a block formatting context, so they do not collapse
+   out of it.
+
+   **They are no longer equal: one line above the name, two below the
+   intro.** Ralph's call, 2026-12-07. The gap above the name is the top of
+   the page and has the viewport edge above it; the gap below the intro has
+   to separate two different things — the running head from whatever the
+   page is about — and a single line read as too tight for that once the
+   rule under it went grey. */
+header {
   position: relative;
   z-index: 0;
 }
 
-/* The query container that makes 100cqw mean the text column: .container
-   carries the horizontal padding, and an inline-size container's query units
-   resolve against its content box, so the two are the same length by
-   construction. .hero-title in typography.css sets the name's size from it.
-
-   Scoped to the header's container rather than put on .container generally,
-   so the containment it implies reaches nothing but the masthead. It must
-   stay inline-size: container-type: size would add block-size containment,
-   and the rows below would then size as if the rows were empty. */
 header > .container {
-  container-type: inline-size;
-
-  /* Nine tenths of the screen, in three equal rows. The first is empty — it is
-     the space above the name — and saying so as a row keeps all three thirds
-     in one declaration rather than hiding one of them in a padding.
-
-     svh so the rhythm doesn't shift as a mobile URL bar shows and hides, with
-     a vh fallback. **Neither value can become a var().** A custom property
-     holds any tokens at all, so it parses and fails later at computed-value
-     time, which throws the cascade away and lands on the initial value rather
-     than on the declaration above it.
-
-     1fr is minmax(auto, 1fr), and the automatic minimum is the whole
-     mechanism: a flexible track cannot shrink below its own content. Where
-     the content fits, three rows are a third each. Where it does not, the
-     oversized row takes its content and the rest is split between the other
-     two, each still floored at its own content — so the empty first row gives
-     way and the composition shifts up rather than the header growing. The
-     same automatic minimum is what pushed the poster's wings out when they
-     were 1fr; see --poster-wing in poster.css.
-
-     **height, not min-height.** An fr can only divide a height it knows.
-     Under min-height the block size is indefinite for track sizing, and the
-     rule there is that every flexible track takes the largest base size of
-     any of them — so all three rows become as tall as the intro. Measured, it
-     made the header 181% of the screen at 320x568 and 104% at 402x792, while
-     reading as correct at every desktop size, which is what makes it easy to
-     ship. It was shipped here, once.
-
-     min-height: min-content is the net, for the sizes where the name, the
-     intro, and the two gaps cannot fit in nine tenths at all. It costs
-     nothing where there is room, and without it the intro's last line goes 20
-     to 48px past the rule at 320x480 and 568x320 — and main paints over the
-     header, so that is hidden under the post rather than merely tight. */
-  display: grid;
-  height: 90vh;
-  height: 90svh;
-  min-height: min-content;
-  grid-template-rows: repeat(3, 1fr);
-
-  /* start, not the default stretch, so each block is its own height and its
-     top edge is the row line. align-content stays unset: three 1fr rows
-     consume the height exactly, so there is never free space to distribute. */
-  align-items: start;
+  padding-block: var(--space-line) calc(2 * var(--space-line));
 }
 
-/* Placed explicitly rather than left to flow, because the first row is empty
-   and auto-placement would fill it with the name. */
-header .hero-title {
-  grid-row: 2;
-
-  /* No padding-top: the rows carry the space above the name, and --spacing-xl
-     here would push it 51.5px below the line it is meant to start on.
-
-     The margin is a floor on the gap to the intro, and it is needed because
-     the rows compress: at 320x568 row 2 shrinks to the name and nothing more,
-     and without this the intro's first line sat on the name's descenders.
-     Measured there, a gap of 0.0px. Where there is room the row gives more
-     and it never binds. */
-  padding-top: 0;
-  margin-bottom: calc(2 * var(--poster-page-line));
-}
-
-header .hero-intro {
-  grid-row: 3;
-
-  /* A floor on the gap between the intro's last line and the rule at the top
-     of the post. Without it the writing runs into the rule: measured, 0.0px
-     at 320x568 and 375x667, and 31.6px at 402x792.
-
-     Two page lines, Ralph's choice over one and one and a half, taken against
-     what each costs at 320x568 — two is the size that will not fit inside
-     nine tenths there, which is why that one viewport settles at 98%.
-
-     Padding rather than a margin or a fourth row, so it sits inside the box
-     row 3 grows to fit. The row swallows it wherever a third is already
-     taller than the intro — desktop keeps its natural 133px gap and does not
-     move — and grows by exactly this much where it is not. */
-  padding-bottom: calc(2 * var(--poster-page-line));
-}
-
-/* The intro's last paragraph has nothing below it inside the grid, so its own
-   margin would only make row 3 taller. The padding above is the gap. */
-header .hero-intro > p:last-child {
+/* The last line of the intro owns no space below it: the container's bottom
+   padding is the gap to the rule, and the two would otherwise add to two
+   lines. */
+.hero-intro > p:last-child {
   margin-bottom: 0;
 }
 
 main {
-  /* The post's panel: a tint and a blur over the same disc the header shows
-     unfiltered. That difference is the whole separation between the two
-     halves of the page, and the hard step at main's top edge is the point of
-     it rather than a flaw — a backdrop-filter is uniform over its element and
-     cannot be ramped in. main > hr draws the line it happens on.
+  /* **main has no surface of its own.** It carried a tint and a
+     backdrop-filter until 2026-12-07 — the post frosted, the header not, and
+     that step at main's top edge was the whole separation between the two
+     halves of the page. Both went with the blob they were frosting: over a
+     flat background a tint of the background is the background, and a blur
+     of it is the same blur of nothing.
 
-     --panel-opacity is what obscures, not the blur: at this ratio 83% of the
-     blob's colour still gets through, the same as no blur at all, and blur
-     alone barely separates two surfaces wherever the blob is locally flat,
-     which is most of the page. The disc is already blurred by --blob-blur, so
-     the post sees two passes and the header one. See THE POST'S GLASS in
-     variables.css.
-
-     Deliberately no saturate, no hue-rotate, and no fill of the post's own
-     colour. Each was here once and each is recorded in variables.css.
-
-     The trap: a non-none backdrop-filter makes main a containing block for
-     fixed-position descendants as well as absolute ones (Filter Effects 2).
-     Nothing in main is fixed or sticky today, but anything fixed put here
-     resolves against the post rather than against the viewport.
+     Two things came back when they went: main is no longer a containing
+     block for fixed-position descendants (a non-none backdrop-filter makes
+     one, per Filter Effects 2), and main no longer carries a background into
+     its own snapshot on a view transition.
 
      No overflow-x: clip. Nothing in main reaches the viewport edge — no post
      has a table or a code block, images are capped at 100%, and the arrows
-     and footnote numbers that hang into the column's padding sit a whole rem
-     clear — and a clip would silently crop whatever overflows next. */
-  background: color-mix(in srgb, var(--color-background) var(--panel-opacity), transparent);
-  backdrop-filter: blur(var(--glass-blur));
-  /* Not decoration. Every version of this rule in the repo's history has
-     carried the prefix alongside the standard property. */
-  -webkit-backdrop-filter: blur(var(--glass-blur));
+     and footnote numbers that hang into the column's margin sit clear of it —
+     and a clip would silently crop whatever overflows next.
+
+     **No top padding.** The rule below is main's first child and carries the
+     four lines under it, which is every page's first gap. The four lines at
+     the foot are the gap from the last thing on the page down to the footer's
+     rule, and they are here rather than on the colophon because every page
+     wants them, not only a post. */
   min-height: 100vh;
-  position: relative;
-  z-index: 2;
-  /* Symmetric top/bottom padding: the bottom edge also stops the last
-     child's margin collapsing out, so content can't sit tight on the
-     footer's hr. */
-  padding: var(--spacing-xl) 0;
+  padding: 0 0 calc(4 * var(--space-line));
 }
 
-/* The rule between the hero and the post title (base.njk). It is main's only
+/* The rule under the running head (base.njk), on every page. It is main's only
    unwrapped child, so it spans the viewport with no 100vw arithmetic — which
-   would have added the scrollbar's width and, since main no longer clips,
-   shown as a horizontal scrollbar.
+   would have added the scrollbar's width and, since main does not clip, shown
+   as a horizontal scrollbar.
 
-   The negative top margin is exact, not near enough: it cancels main's own
-   top padding, which a parent's padding stops collapsing, and that puts the
-   hr on main's border edge — precisely where the backdrop-filter region
-   begins. The step and the line are the same line.
+   It sits exactly on main's border edge. That used to need a negative top
+   margin to cancel main's own top padding; main has no top padding now, so
+   the rule lands there on its own.
 
-   The two halves deliberately differ. The top has to cancel main's padding or
-   the rule leaves the panel's edge; the bottom is --poster-space-above, the
-   gap between the top of the post and its title, set with the poster's other
-   two in variables.css. */
+   Four lines below it to whatever the page opens on: a post's title, the
+   notes list's heading, the 404's, or the gallery's first item. .page-title
+   declares the same four lines above itself, and the two collapse to four
+   rather than adding to eight — .container is not a block formatting context,
+   so the heading's margin passes through its top edge and meets the rule's. */
+/* Six lines below the rule to whatever the page opens on — the post date on
+   a week note, the page title everywhere else. Four until 2026-12-07.
+
+   **One value, and every page takes it**, which is the point: the gap
+   belongs to the rule rather than to what follows it, so a reader moving
+   between a post and the list sees the page's furniture stay where it was.
+   .page-title declares the same gap above itself and the two collapse to
+   six rather than adding to twelve. */
 main > hr {
-  margin: calc(-1 * var(--spacing-xl)) 0 var(--poster-space-above);
+  margin: 0 0 calc(6 * var(--space-line));
 }
 
 .figure {
-  margin: 1.5rem 0;
+  margin: var(--space-line) 0;
 }
 
 .figure-img,
@@ -202,5 +157,6 @@ main > hr {
 
 .figure-caption {
   font-size: var(--font-size-small);
-  margin-top: 0.5rem;
+  line-height: var(--line-height-small);
+  margin-top: var(--space-half-line);
 }

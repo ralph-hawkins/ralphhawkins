@@ -1,30 +1,63 @@
-{#- The post poster: the composition a week note opens on.
+{#- The post poster: the title a week note opens on, and the standfirst under
+   it where the post has a description.
 
-   Included from base.njk rather than post.njk because it has to be main's own
-   child to reach full width — main carries no horizontal padding, which is
-   the same reason the rule above it spans the viewport without any 100vw
-   arithmetic. The <article> wrapper moved up with it so the h1 still sits
-   inside the article it titles.
+   **No style attribute and no filter call.** Until now this element carried
+   six custom properties — two fits, two line widths and two line counts —
+   solved per title off the real WOFF by src/_11ty/title-fit.js, so the type
+   filled its measure whatever the title's length. The size is now the
+   --font-size-title token, which steps once at 600px, so there is nothing to
+   pass in and nothing to guard against: the `{% raw %}{% if fit %}{% endraw %}`
+   wrapper that handled a title the solver could not set has gone with it.
 
-   The title, set at a size solved from its own words (src/_11ty/title-fit.js),
-   and the description where a post has one, as a standfirst.
+   It sits inside the text column with the writing now, rather than being
+   main's own child. The week number and the published date are not here —
+   post.njk's colophon carries them, and always did. -#}
+{#- The week note number, for the figure beside the title. It is the same
+   value the colophon prints, derived the same way — but the colophon is
+   inside post.njk's content and this file is included from base.njk, so the
+   two cannot share a variable and each works it out for itself.
 
-   The week number and the published date came off on 2026-08-30. Both are
-   still on the page — post.njk's colophon carries them, and always did — so
-   what went is the duplication, not the facts. CLAUDE.md had already noted the
-   poster was repeating the colophon and that this is where to look if the
-   colophon were ever trimmed.
+   A preview draft has no number: getPostNumber returns null because drafts
+   are not in publicWeeknotes, and the attribute is then left off entirely so
+   the title is an ordinary heading with no empty slot beside it. -#}
+{%- set posterVersion = page.inputPath | postVersion -%}
+{%- set posterNumber = collections.publicWeeknotes | getPostNumber(page) -%}
+{#- The post's date, above the title and on the gutter's own left edge, so it
+   reads as the first figure in the column the heading numbers continue. It is
+   the one thing in that column that does not stick: the number stays with you
+   for the whole post, the date belongs to the title and goes with it.
 
-   There is no layout to choose any more. Twelve arrangements across six
-   families went on 2026-08-31 with the grid they were placed into, and the
-   `poster:` front-matter override went with them. -#}
-{%- set fit = title | posterFit %}
-{%- if fit %}
-{#- Inside the guard: posterFit returns null for a title it cannot set. -#}
-<div class="poster" style="--poster-fit-wide:{{ fit.fitWide }};--poster-fit-narrow:{{ fit.fitNarrow }};--poster-line-wide:{{ fit.lineWide }};--poster-line-narrow:{{ fit.lineNarrow }};--poster-lines-wide:{{ fit.lines }};--poster-lines-narrow:{{ fit.linesNarrow }}">
+   **It is the first child of the column**, before the week note figure. That
+   figure has no top margin and rests at whatever point in the flow it is
+   reached, so anything above it moves the title and the figure together.
+
+   **The date is postVersion.published**, the same git-derived value the
+   colophon's Published row prints, so the two cannot disagree on one page.
+   page.date is the fallback: a preview draft has no published date, and a
+   date is worth seeing in a preview where a number is not. -#}
+{%- set posterDate = posterVersion.published or page.date -%}
+{#- The week note figure. **A sibling of .poster, not a part of it**, because
+   it is sticky and a sticky element only holds while its containing block is
+   on screen: as a child of .poster it would hold for the length of the title
+   and the standfirst, where here its containing block is the column itself
+   and it holds for the whole post. The number is in a ::before so a screen
+   reader does not read it — see .note-number in typography.css. -#}
+{#- Two spans, because "06.12.2026" is read out as digits. A screen reader
+   gets the date in words and skips the figures; a sighted reader sees the
+   figures; the datetime attribute carries the machine-readable value for
+   both. The gutter's other numbers simply drop their text, because the
+   colophon says the same thing in words — this one replaces it instead,
+   since the colophon's Published row is a time as well as a date. -#}
+<p class="note-date">
+  <span class="visually-hidden">{{ posterDate | dateFormat }}</span>
+  <time datetime="{{ posterDate | isoDate }}" aria-hidden="true">{{ posterDate | dateNumeric }} ↘</time>
+</p>
+{%- if posterNumber and posterVersion %}
+<div class="note-number" data-number="{{ posterNumber }}.{{ posterVersion.iteration }}"></div>
+{%- endif %}
+<div class="poster">
   <h1 class="poster__title">{{ title }}</h1>
   {%- if description %}
   <p class="poster__standfirst">{{ description }}</p>
   {%- endif %}
 </div>
-{%- endif %}

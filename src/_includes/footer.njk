@@ -4,7 +4,7 @@
   <div class="container">
   {% if isGalleryPage %}
     {# Gallery page - show link to latest public week note (excludes preview posts) #}
-    <h2>Week notes</h2>
+    <h2 class="label">Week notes</h2>
     {% set latestPost = collections.publicWeeknotes | reverse | first %}
     {% if latestPost %}
       <ul>
@@ -19,7 +19,7 @@
     {% set nextPost = collections.publicWeeknotes | getNextPost(page) %}
 
     {% if previousPost or nextPost %}
-      <h2>More week notes</h2>
+      <h2 class="label">More week notes</h2>
       <nav aria-label="Post navigation" class="post-nav">
         {% if previousPost %}
           <p class="post-nav-link post-nav-prev">
@@ -36,7 +36,7 @@
     {% endif %}
   {% endif %}
   {% if not isGalleryPage %}
-    <h2>Other</h2>
+    <h2 class="label">Other</h2>
     <ul>
       <li><a href="/graphic-design/">Graphic design</a></li>
       <li><a href="/feed.xml">Subscribe by RSS</a></li>
@@ -47,7 +47,7 @@
   <hr>
 
   <div class="container">
-    <h2>Contact me</h2>
+    <h2 class="label">Contact me</h2>
     <ul>
       <li><a href="mailto:info@ralphhawkins.co.uk">info@ralphhawkins.co.uk</a></li>
       <li><a href="https://bsky.app/profile/ralphhawkins.bsky.social">Bluesky</a></li>

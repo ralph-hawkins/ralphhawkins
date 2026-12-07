@@ -1,229 +1,558 @@
+/* Body copy, declared once on body so every text node inherits it.
+
+   There is deliberately no second `main p, main li` rule saying the same
+   thing: paragraphs and list items are body copy by inheritance, and a rule
+   that repeats what is already true is one more place for the two to drift
+   apart. What overrides this is only ever a class — the standfirst, the
+   colophon, a figure caption — never an element. */
 body {
-  font-size: var(--font-size-base);
-  line-height: var(--line-height-base);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
 }
 
+/* HEADINGS
+   ------------------------------------------------------------------------
+   **A size per level and a space per level**, defined once here and applied
+   by element. No page writes its own heading rule.
+
+     h1  title       the thing the page is about
+     h2  section     a section of it
+     h3  standfirst  a part of a section
+     h4  body        below that
+
+   **Body is the floor.** No heading is ever smaller than the writing it sits
+   over — Ralph's call on 2026-12-07, which pulled the whole scale up a rung
+   and added --font-size-section for the top of it. The small size is now
+   furniture only: the label, the colophon, the captions and the skip link.
+
+   The space *above* is per level and is set as a margin, so it collapses
+   with the preceding paragraph's own line rather than adding to it: the gap
+   above a heading is exactly what the rule says, whatever precedes it. It
+   also means one heading straight after another takes only the second's
+   space, with no rule for it — adjacent margins collapse to the larger.
+
+   Weight 600 and 400 are the only two weights on the site. The h1's 700 and
+   `bold` on blockquotes and the nav arrows all went, and with them the Bold
+   face itself (see fonts.css). */
 h1, h2, h3, h4, h5, h6 {
   color: var(--color-text);
   font-weight: 600;
-  margin-bottom: var(--spacing-m);
 }
 
-h2, h3, h4,
-header p {
-  text-wrap: balance;
-}
-
-/* Give the display sizes somewhere legitimate to break. body sets
-   overflow-wrap: anywhere as a safety net for unbreakable strings like a long
-   URL, and at these sizes that net catches ordinary words too: on a phone the
-   column is around 300px while a word like "communication" sets over 350px, so
-   it was being cut mid-word — "communicati / on". Hyphenation gives the
-   browser a proper break first, and only falls back to the net when there
-   isn't one. <html lang="en"> is already set, which is what supplies the
-   dictionary; without it this does nothing. */
-.page-title,
-h2, h3 {
-  hyphens: auto;
-  -webkit-hyphens: auto;
-
-  /* Only hyphenate words of 8 characters or more. Left to itself, `auto`
-     breaks a word to fill the current line even when it would have wrapped
-     whole quite happily — "wa-ter", "hu-man", "join-er's" — which reads as a
-     tic rather than a rescue.
-
-     **8 is a measurement, not a constant, and it has to be re-measured
-     whenever the body size moves.** It marks where two populations of heading
-     word separate by length: across all 56 posts at 320px, the shortest word
-     genuinely too wide for its column is 8 ("Managing") and the longest that
-     still fits is 13. The column is what moves this, not the heading sizes —
-     the container's inset is 1.5em of body text, so growing the body *narrows*
-     the column, which is how this went from 9 to 8 when the body grew 10%.
-
-     Do not raise it to 11 to clean up the few needless hyphens at 390px: that
-     hands the 9- and 10-character words at 320px back to overflow-wrap, and a
-     hard cut mid-character is the worse outcome.
-
-     One value on purpose. The second and third control how many characters may
-     sit either side of the break, and constraining those removes real
-     hyphenation points — "Welcoming" only breaks as "wel-coming", which a
-     minimum of 4 before would forbid, sending it back to a hard cut.
-
-     Chrome and Firefox honour this. Safari has no equivalent, so it keeps
-     hyphenating short words; that is current behaviour rather than a
-     regression and is left alone. */
-  hyphenate-limit-chars: 8;
-}
-
-/* What this sizes is /notes-list/'s "All week notes", which is a bare h1 with
-   no class, plus the declarations .poster__title overrides one by one. The
-   masthead does not use it — see THE MASTHEAD below — and that separation is
-   the point of the rule existing on its own. */
+/* h1 — the thing the page is about, and the only display type on the site.
+   A post's title and a page heading; see DISPLAY TYPE below for everything
+   else it carries. No space above: a post title takes the four lines
+   main > hr already draws, and a page heading takes .page-title's own. */
 h1 {
-  font-size: var(--font-size-h1);
-  /* Tight display leading, but with clearance for a descender line above an
-     ascender line — 0.8 relied on "Ralph / Hawkins" happening to miss. */
-  line-height: 0.85;
-  padding-top: var(--spacing-xl);
-  margin-bottom: var(--spacing-xl);
-  font-weight: bold;
+  font-size: var(--font-size-title);
+  line-height: var(--line-height-title);
+  margin: 0 0 var(--space-line);
 }
 
-/* THE MASTHEAD
+/* h2 — a section. --font-size-section exists for this one rule; see the
+   token for why it had to be added.
+
+   **Every heading above h4 has a line box taller than a body line** — an h2
+   is 36px against a 26px line, and 54 against 32 — so the text after one
+   sits off the baseline grid the body copy keeps, by 10px here. Every *gap*
+   is still a whole number of lines and every value is still a whole pixel;
+   it is the heading's own height that is not a body line, and it cannot be
+   while it is a larger size. That is the trade a scale by size makes. */
+h2 {
+  font-size: var(--font-size-section);
+  line-height: var(--line-height-section);
+  margin: var(--space-above-h2) 0 var(--space-line);
+}
+
+/* h3 — a part of a section. The standfirst size, shared with the line under
+   a post title.
+
+   **No space below h3 or h4**: the heading sits straight on what it
+   introduces, so the pair reads as one block, and the space above is what
+   separates it from the last one. At this size the two are close — the gap
+   is only the leading either side, about 9px at 1440 — which is the point,
+   but it is also the thing to look at first if the pair ever reads as
+   crowded. */
+h3 {
+  font-size: var(--font-size-standfirst);
+  line-height: var(--line-height-standfirst);
+  margin: var(--space-above-h3) 0 0;
+}
+
+/* h4 and below — body size, the floor of the scale. Nothing on the site uses
+   h4 today: measured across all 63 posts, 33 use ##, four use ### and none
+   use ####. The level is defined anyway, so the scale is complete rather
+   than stopping where the writing happens to have reached.
+
+   It is body size rather than small so that no heading is ever set smaller
+   than the writing under it. */
+h4, h5, h6 {
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  margin: var(--space-above-h4) 0 0;
+}
+
+/* A heading that opens the writing takes no space above: the four lines
+   below the standfirst are already there, and the heading's own would add to
+   them. Scoped to .post-content rather than to every first child, so a year
+   heading or a gallery item title — each the first thing inside its own
+   group — keeps the three lines that separate it from the page title. */
+.post-content > :first-child {
+  margin-top: 0;
+}
+
+/* HEADING NUMBERS
    ------------------------------------------------------------------------
-   Set exactly the way a post title is set: same solver, same weight, same
-   tracking, same leading. The two are the site's only display type.
+   **Every heading in a week note carries its number in the left margin**, in
+   one column of figures: the week note number beside the title, the section
+   number beside an h2, its own part beside an h3. The margin is measured
+   from them — see --page-margin-left in variables.css.
 
-   The size comes from src/_11ty/title-fit.js and arrives as --hero-fit-* on
-   the element from base.njk. It is a *fraction of the measure*, not a length,
-   which is what makes the name one shape at every width rather than a
-   different composition at each.
+   **The section figures are sticky: one stays in the gutter while you read
+   its section, and the next slides over the top of it.** That is why the
+   build wraps each heading and its content in a <section> — a sticky element
+   only stays put while its containing block is on screen, and generated
+   content on a heading has only that heading's box to stay inside. Measured
+   before the change: 84px of scrolling, against 812px to the next heading.
+   See src/_11ty/section-wrap.js.
 
-   cqw, not %: a percentage in font-size resolves against the parent's font
-   size, not against any width — the trap --content-width documents in
-   variables.css. The query container is header > .container in layout.css, so
-   100cqw is the text measure exactly.
+   **What it cost is the baseline.** As a grid item inside its heading the
+   figure was put on the heading's first baseline by the browser, with no
+   value to maintain. A block in the section's flow cannot ask where that
+   baseline is, so --number-drop-h2 and --number-drop-h3 carry the distance.
+   They are measured, and variables.css says how.
 
-   The branch and the fits are declared on that container rather than on the
-   name. --hero-size is then the one place the size is worked out, and its
-   100cqw resolves correctly in a child: a custom property is substituted as
-   tokens and its units resolve at the element that *uses* it. What it must
-   never do is use it on the container itself — a container cannot query
-   itself, and cqw there resolves against the viewport instead. */
-header > .container {
-  --hero-fit: var(--hero-fit-two);
-  --hero-line: var(--hero-line-two);
-  --hero-size-max: 4.5rem;
-  --hero-size: min(calc(var(--hero-fit) * 100cqw), var(--hero-size-max));
+   Week notes only, and scoped to .post-content — the div that wraps the
+   writing itself. **Not to <article>**, which looked like the natural home
+   until it was checked: base.njk opens one for a week note, but the gallery
+   renders five of its own and the 404 one, so a counter started there would
+   be started on three pages that have no numbers.
+
+   The classes are .note-section and .note-subsection, not a bare `section`:
+   markdown-it-footnote wraps the footnotes in a <section> of its own, and
+   that one is apparatus rather than a part of the writing.
+
+   The colophon's heading, the footer's four and every heading on the notes
+   list, the gallery and the 404 sit outside .post-content and are untouched.
+
+   **The numbers are decorative.** Each content value ends in `/ ""`, the
+   empty alternative text that tells a screen reader to announce nothing. The
+   week note number is still real text in the colophon's Week note row, and
+   the heading itself reads as its words alone. */
+.post-content {
+  counter-reset: section;
 }
 
-.hero-title {
-  /* The box is set in em from the fitted line width, and **that is what breaks
-     the lines**. A box one word wide is the two-line stack; a box the whole
-     name wide is one line. Nothing forces a break — the browser does it
-     because the box says so, which is how the poster sets its line count too.
+/* The counters are on the sections rather than the headings now, because the
+   figure belongs to the section it labels. Resetting `subsection` on each
+   section scopes the sub-count to it, which is what makes .01 follow a new
+   number rather than carrying on from the last one. */
+.post-content .note-section {
+  counter-increment: section;
+  counter-reset: subsection;
+}
 
-     **The ceiling is part of the branch, and that is the whole mechanism.**
-     Stacked, the name fills the measure at 1.7x the size one line would take,
-     so past a phone it runs away — 122px at 560px of viewport, 187px at 1440.
-     4.5rem stops it almost at once: the stack is at the ceiling from 390px up.
-     The one-line branch takes the poster's 16rem guard instead, which it never
-     reaches, so it grows with the column. That is what makes the switch below
-     continuous: the query fires at exactly the width where one line *reaches*
-     4.5rem, where the capped stack already sits. Cap both branches at 4.5rem
-     and the name is pinned at 72px from a phone to a 1920, which is the fit
-     doing nothing at all.
+.post-content .note-subsection {
+  counter-increment: subsection;
+}
 
-     4.5rem flat, deliberately not var(--font-size-h1), for two measured
-     reasons. That token is a clamp whose *middle* term, 18vw, binds on a phone
-     — 57.6px at 320px against the 60.2px the stack wants — so the name stopped
-     short of filling its column, which is the one thing the fit exists to do.
-     And it is the h1 element rule's size, so reading it would re-couple the
-     masthead to /notes-list/'s heading. HERO_CAP_REM in poster-grid.js mirrors
-     this number and the breakpoint is solved from it, so the two must agree. */
-  width: calc(var(--hero-line) * 1em);
-  font-size: var(--hero-size);
-  line-height: var(--poster-leading);
+/* THE SECTIONS CARRY THE HEADING GAPS, NOT THE HEADINGS
+   ------------------------------------------------------------------------
+   **This is what lets the two figures come unstuck together**, and it is the
+   only reason these four rules exist.
+
+   A sticky figure is released when its own block scrolls past, and it is
+   released at its own depth within that block — so two figures at different
+   depths separate at the foot of a post however they were parked. Measured
+   before this: ".04" ended up 44px above "03" at 1440 and 31px at 375, after
+   reading as "03.04" the whole way down. Ralph saw it: "the two numbers stop
+   in different places". No margin on the figures can fix it — a figure's own
+   margins are pinned by the gap above its heading and by cancelling its own
+   height, so its depth is pinned with them.
+
+   The answer is to take the gap off the figure entirely. With no top margin
+   and the same drop, **the two figures are the same box**: same height, same
+   padding, both parked at top: 0, both released at their block's bottom plus
+   the same 25px. They cannot drift apart because there is nothing left to
+   differ.
+
+   The gap above a heading then has to come from somewhere, and it comes from
+   the block: a section carries its three lines and a sub-section its two.
+   The sub-section's is short by the difference between the two drops, and
+   its h3 is moved down by exactly that much — which is what puts the figure
+   on the h3's baseline while the figure itself is the same box as the
+   section's. The two cancel, so the gap above an h3 is still two lines.
+
+   The heading rules in the scale above are untouched; these only apply
+   inside a section, and a class plus a child combinator beats a bare element
+   selector, so nothing needs !important. */
+.post-content .note-section {
+  margin-top: var(--space-above-h2);
+}
+
+.post-content .note-subsection {
+  margin-top: calc(var(--space-above-h3)
+                   - var(--number-drop-h2) + var(--number-drop-h3));
+}
+
+.post-content .note-section > h2 {
+  margin-top: 0;
+}
+
+.post-content .note-subsection > h3 {
+  margin-top: calc(var(--number-drop-h2) - var(--number-drop-h3));
+}
+
+/* THE WEEK NOTE FIGURE
+   ------------------------------------------------------------------------
+   The post's own number, parked a line above the section pair, so the gutter
+   reads the whole address of where you are:
+
+       21.10      the week note
+       03.04      the section and its sub-section
+
+   **It is a div of its own, not generated content on the h1.** It was a grid
+   item inside the title until 2026-12-07, baseline-aligned for free — but a
+   sticky element only holds while its containing block is on screen, and the
+   title's box is 136px tall. As a sibling of .poster its containing block is
+   the text column, so it holds from the title to the foot of the post. See
+   post-poster.njk, which emits it.
+
+   **It takes no space in the flow**, like the section figures: the drop plus
+   one line, cancelled by the bottom margin. It needs no top margin because
+   the h1 has none either — the four lines above a post title are main > hr's
+   own margin — so the column's content top is the title's top, and the
+   figure starts there.
+
+   **The negative `top` is what parks the digits rather than the box.** The
+   title's baseline is 40px below its box top at 1440 against the section's
+   25, so parking the box at zero would hang the number 15px lower than the
+   section figures were and push the pair down with it. Offsetting the box by
+   the difference lands the digits where the section's used to sit, and the
+   section pair moves down exactly one line to follow. The box top goes above
+   the viewport; the digits do not, and background-clip keeps the background
+   on the digits' line.
+
+   **z-index 3 keeps it above both section figures**, which are later in the
+   document and would otherwise paint their backgrounds over it as they
+   scroll up past its line.
+
+   A preview draft has no number and no element: the attribute would be
+   empty, and an empty slot beside the title is worse than none. */
+.note-number {
+  position: sticky;
+  top: calc(var(--number-drop-h2) - var(--number-drop-h1));
+  z-index: 3;
+  width: var(--heading-number-width);
+  margin-left: calc(-1 * (var(--heading-number-width) + var(--heading-number-gap)));
+  padding-top: var(--number-drop-h1);
+  margin-bottom: calc(-1 * (var(--number-drop-h1) + var(--line-height-small)));
+  background: var(--color-background);
+  background-clip: content-box;
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-small);
+  font-weight: 400;
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+  white-space: nowrap;
+}
+
+/* The `/ ""` is the empty alternative text: the digits are drawn but not
+   announced. The week note number is real text in the colophon's Week note
+   row, which is where a screen reader meets it. */
+.note-number::before {
+  content: attr(data-number) / "";
+}
+
+/* THE POST DATE
+   ------------------------------------------------------------------------
+   Above the title, on the gutter's left edge, set like the figures it lines
+   up with: the small size at 400 in --color-text-secondary. Ralph's call,
+   2026-12-07 — it is a fact about the post, like the number under it, rather
+   than part of the writing.
+
+   **Not sticky**, which is the difference between it and everything else in
+   that column. The week note number stays with the reader for the whole
+   post; the date belongs to the title and scrolls away with it.
+
+   **margin-top: 0 is load-bearing.** The site has no global margin reset —
+   the only `margin: 0` in base.css is on hr — so a <p> otherwise keeps the
+   browser's own margin-block-start: 1em. At zero, the four lines between the
+   rule and the date are main > hr's own margin and nothing adds to them.
+
+   One line below it to the title, the same gap the title gives its
+   standfirst. That pushes the title and everything under it down by the
+   date's line plus that line: 46px below 600px and 56px above.
+
+   tabular-nums because Volksans' default figures are proportional — "1" is
+   380/1000 against 540–580 for the rest — so without it the date would not
+   line up under the number. The offset is the one expression every marker in
+   the gutter uses. */
+.note-date {
+  margin-top: 0;
+  margin-bottom: var(--space-line);
+  margin-left: calc(-1 * (var(--heading-number-width) + var(--heading-number-gap)));
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-small);
+  font-weight: 400;
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+/* THE SECTION FIGURES
+   A block at the top of each section, pulled into the left margin and stuck
+   to the top of the screen for as long as its section is on it.
+
+   **Both levels are the same box**, which is the whole of why they stay
+   together: no top margin, the section's drop, one line, and a bottom margin
+   that cancels the two — so each takes no space in the flow, parks on the
+   same line and is released at the same depth. See the block rules above for
+   what pays for the gap above the heading instead.
+
+   **background-clip: content-box is load-bearing.** The background is what
+   makes one figure hide the one behind it, and the drop is padding — so
+   without it a figure would paint over whatever sits in the line above.
+
+   **The two z-indexes are load-bearing too.** Paint order is tree order and
+   a sub-section is *inside* its section, so a child's figure paints above
+   its parent's. Measured: leaving a sub-section, its figure slides up over
+   the parked section number and briefly puts ".02" where "03" should be.
+   Lifting the section a rung sends it behind instead. Two sub-sections share
+   a rung, so the later still covers the earlier — which is the effect. */
+.post-content .note-section::before,
+.post-content .note-subsection::before {
+  display: block;
+  position: sticky;
+  /* One line down, so the week note figure above has the first line to
+     itself and the two read as one address down the gutter. */
+  top: var(--line-height-small);
+  padding-top: var(--number-drop-h2);
+  margin-bottom: calc(-1 * (var(--number-drop-h2) + var(--line-height-small)));
+  margin-left: calc(-1 * (var(--heading-number-width) + var(--heading-number-gap)));
+  background: var(--color-background);
+  background-clip: content-box;
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-small);
+  font-weight: 400;
+  /* A rung lighter than the writing, so the gutter reads as the page telling
+     you where you are rather than as part of the text. Ralph's call,
+     2026-12-07. See --color-text-secondary for the contrast it was chosen
+     against. */
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+  /* The title sets -0.02em and a pseudo-element would inherit it, which would
+     make the figures narrower than the slot they were measured for and take
+     them off the shared left edge. */
+  letter-spacing: normal;
+  /* The slot is the exact width of "00.00", so a break at the full stop
+     would put the second pair on a line of its own. */
+  white-space: nowrap;
+}
+
+/* **width: fit-content, where the sub-section takes the whole slot.** The
+   two park on the same line, so a full-slot box here would put the section's
+   background over the sub-section's digits — the section paints above its
+   child. Shrunk to its own two digits it covers only them. */
+.post-content .note-section::before {
+  content: counter(section, decimal-leading-zero) / "";
+  width: fit-content;
+  z-index: 2;
+}
+
+/* **The sub-section shows only its own part, and parks on its section's
+   line**, so the two read as the one number they are. Ralph's call,
+   2026-12-07: "join them to the child". The slot is the width of "00.00" —
+   two digits and three characters, exactly five — so "03" left-aligned and
+   ".01" right-aligned abut with nothing between them. Scrolling into a
+   sub-section assembles the number rather than starting a second row. */
+.post-content .note-subsection::before {
+  content: "." counter(subsection, decimal-leading-zero) / "";
+  width: var(--heading-number-width);
+  text-align: right;
+  z-index: 1;
+}
+
+/* THE LABEL
+   ------------------------------------------------------------------------
+   Page furniture, not content: the name in the running head, the colophon's
+   heading, and the four in the footer. They keep their HTML level — a
+   screen reader still gets the outline — but they are not part of the
+   document's hierarchy, so they do not take the scale's sizes.
+
+   **Body size — the same as an h4**, which is the floor of the heading scale.
+   Ralph's call, 2026-12-07: a label is furniture, but it is not small print,
+   and nothing on the site is set smaller than the writing except the
+   colophon's table, the captions and the skip link.
+
+   It was the small size for a few hours the same evening. What makes a label
+   a label is now the margins and nothing else — it sits directly on the
+   thing it labels, where every heading in the scale has space around it.
+
+   **No margin at all.** The space above a label was always its context's —
+   the footer's own padding, the previous group's list, the colophon rule's
+   margin — and every one of the six already had margin-top: 0, so zeroing
+   both keeps each of them where it was while taking h2's three lines back
+   off the four in the footer and the colophon's. What it costs is the line
+   under each one, which is the point: a label sits directly on the thing it
+   labels.
+
+   font-weight is here for the running head's name, which is a <p> and would
+   otherwise be 400; the five h2s are already 600.
+
+   A class beats the element rules on specificity without !important, which
+   is why the scale can stay one rule per level and a label can go anywhere.
+   The running head's intro keeps the body size: it is a sentence the reader
+   reads, not a label. */
+/* One style for all six, the running head's name included — it is a <p>, not
+   an h2, and splitting the class by element would make two label styles
+   where the design has one. */
+.label {
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
   font-weight: 600;
-  letter-spacing: -0.015em;
+  margin-block: 0;
+}
 
-  /* All four are load-bearing, not tidying. body sets overflow-wrap: anywhere,
-     which would hard-cut "Hawkins" mid-character instead of letting the box do
-     the breaking; and `header p` sets text-wrap: balance, which is free to
-     re-break lines the fitter has already decided. */
+/* DISPLAY TYPE
+   ------------------------------------------------------------------------
+   Two places, one set of values: a post's title (.poster__title), and the
+   notes list's and the 404's page heading (.page-title). The masthead was a
+   third until 2026-12-07; every page carries a body-sized running head now,
+   so the only display type left is the thing a page is about.
+
+   **The size is fixed at two steps and is no longer solved per title.** Every
+   title used to be measured off the real face at build time by
+   src/_11ty/title-fit.js, which returned a size as a fraction of the column
+   so the title filled its measure whatever its length — 4 characters or 50.
+   That file, the twelve-layout table before it, the two breakpoints
+   poster-grid.js computed from the fit, and the GPOS kerning model the fit
+   needed are all gone. What it bought was a composition per post; what it
+   cost was a different type size on every page, none of them a whole pixel,
+   and a leading that could not sit on a shared rhythm because the size it
+   divided was arbitrary.
+
+   Ragged right, and no text-wrap: balance. Balance moves words between lines
+   to even their lengths, which is right for a short heading set to fill a
+   box and wrong here: the title now breaks where the measure runs out, and
+   that rag is the composition.
+
+   Tracking in em, which is the one place the no-em rule does not apply.
+   Tracking is a fraction of the size by definition — a fixed length would be
+   right at one of the two steps and wrong at the other. -0.03em over the
+   thirteen characters of "communication" is 28px at 72px type. */
+.poster__title,
+.page-title {
+  letter-spacing: var(--letter-spacing-title);
+  /* width: fit-content came off with the blob on 2026-12-07. It was there so
+     the disc could be centred on the words rather than on the middle of the
+     measure; the cap is what controls the line breaking, and does that the
+     same either way. Verified: every title breaks where it did. */
+  max-width: var(--title-max-width);
+
+  /* All four are load-bearing rather than tidying. body sets overflow-wrap:
+     anywhere as a safety net for unbreakable strings like a long URL, and at
+     this size that net catches ordinary words: it would cut "communication"
+     mid-character instead of moving it to the next line. Measured across all
+     62 titles, the longest word is those thirteen characters, which sets
+     280px of a 335px column at 44px and 459px of a 560px measure at 72px —
+     so nothing overflows and the net never has to fire. Hyphens stay manual
+     for the same reason: there is nothing to rescue. */
   hyphens: manual;
   -webkit-hyphens: manual;
   overflow-wrap: normal;
   word-break: normal;
   text-wrap: wrap;
-
-  /* layout.css overrides both of these inside the header, which is the only
-     place .hero-title appears. They are the h1 rule's values, kept so the name
-     is still spaced sensibly if it is ever used anywhere else. */
-  padding-top: var(--spacing-xl);
-  margin-bottom: var(--spacing-xl);
 }
 
-/* One line above this width, two below it. The number is computed in
-   poster-grid.js rather than chosen — it is the viewport at which a single
-   fitted line reaches the 4.5rem ceiling — because a media query cannot read a
-   custom property. css-bundle.js substitutes it and throws if the token
-   survives, since a leftover token makes the whole rule invalid. */
-@media (min-width: @@HERO_ONE_LINE_EM@@em) {
-  header > .container {
-    --hero-fit: var(--hero-fit-one);
-    --hero-line: var(--hero-line-one);
-    --hero-size-max: var(--poster-size-max);
-  }
-}
+/* THE RUNNING HEAD
+   ------------------------------------------------------------------------
+   The name at the top of every page. It has no rule of its own any more:
+   .label in the markup carries the weight and the margins, and the box was
+   width: fit-content only so the blob could centre on the words rather than
+   on the middle of the column. Both the blob and the fallback went on
+   2026-12-07. */
 
-h2 {
-  font-size: var(--font-size-h2);
-  line-height: 0.975;
-  padding-top: var(--spacing-xl);
-}
+/* The notes list's, the gallery's and the 404's heading. **It declares no
+   space above itself**, and that is deliberate: the six lines come from
+   main > hr's own bottom margin, which sits between the rule and whatever
+   follows it on every page.
 
-/* **.page-title is 404.njk's, and only 404.njk's.** A post's title is set by
-   the poster (.poster__title in poster.css) and the notes list sets a bare
-   <h1>, so it takes the h1 element rule above. Edit the right one.
-
-   h1 in the outline, h2 optics — the masthead stays the biggest thing on the
-   page on purpose. */
-.page-title {
-  font-size: var(--font-size-h2);
-  line-height: 0.975;
-  padding-top: var(--spacing-xl);
-  /* Same ⅔-line below-heading space as the shared h1–h6 rule, declared here
-     to beat the h1 element rule's --spacing-xl on specificity. */
-  margin-bottom: var(--spacing-m);
-  font-weight: 600;
-}
-
-h3 {
-  font-size: var(--font-size-h3);
-  line-height: 1.15;
-  padding-top: var(--spacing-l);
-}
-
-h4 {
-  font-size: var(--font-size-h4);
-  line-height: 1.325;
-  padding-top: var(--spacing-m);
-}
-
-/* Inside a post the outline runs h1 title → h2/h3 sections, but sections
-   keep the h3/h4 optical sizes they had when the title was an h2. */
-.post-content h2 {
-  font-size: var(--font-size-h3);
-  line-height: 1.15;
-  padding-top: var(--spacing-l);
-}
-
-.post-content h3 {
-  font-size: var(--font-size-h4);
-  line-height: 1.325;
-  padding-top: var(--spacing-m);
-}
+   It used to declare the same four lines the rule did, so the two collapsed
+   to four and the second declaration did nothing. That is a bad thing to
+   leave behind — the next person moves one of them and the page does not
+   change — so when the gap went to six on 2026-12-07 this came out rather
+   than being kept in step. Each of the three headings is the first thing in
+   its page's content, so the rule's margin reaches all of them. */
 
 p {
-  margin-bottom: var(--spacing-l);
+  margin-bottom: var(--space-line);
 }
 
 p, li {
   text-wrap: pretty;
 }
 
+/* A list is a line off the paragraph after it, like a paragraph is.
+   **A full line here, not half of one** — the last item's own margin
+   *collapses* with this one rather than adding to it, so adjacent margins
+   take the larger of the two and half a line here would give half a line
+   below the list. Measured at 375px before the fix: 13px where it should be
+   26px.
+
+   The indent is one line's worth too, which is the nearest thing the site has
+   to a horizontal unit. */
 ul, ol {
-  margin-bottom: var(--spacing-m);
-  padding-left: 1.3rem;
+  margin-bottom: var(--space-line);
+  padding-left: var(--space-line);
 }
 
+/* Half a line between items. This is the *navigation* lists' spacing — the
+   footer's three groups and the notes list's entries, neither of which draws
+   a marker. Bullets in a post are set differently, below. */
 li {
-  margin-bottom: var(--spacing-xs);
+  margin-bottom: var(--space-half-line);
 }
 
+/* BULLETS IN A POST
+   ------------------------------------------------------------------------
+   An eighth of a line above every item, **including the first**, where the
+   rest of the site's lists put half a line below every item.
+
+   Above rather than below is what gets the first one: the gap is a property
+   of the item, so every item has it, where a margin below the item hands the
+   last one a gap it does not want and the first one nothing. The first item's
+   margin collapses up through the list's own top edge and meets the
+   introducing paragraph's — which is zero, by the rule below — so the gap
+   between a paragraph and the bullets it introduces is this same eighth.
+
+   Once per item and not once per line: a bullet that wraps keeps body
+   leading inside itself, so a three-line bullet reads as one thing rather
+   than as three loose lines. That was Ralph's call between the two readings
+   of it.
+
+   The bottom margin comes off, so the gap down to the next paragraph is the
+   list's own full line rather than that plus half of one. */
+.post-content li {
+  margin-top: var(--space-eighth-line);
+  margin-bottom: 0;
+}
+
+/* A rule inside a post body — every one of the 62 posts has one, before the
+   paragraph of links that closes it, and markdown-it-footnote adds another
+   above the notes. Two lines either side, so it reads as a break between
+   sections rather than as another paragraph gap. The margin above collapses
+   with the preceding paragraph's own line, so the gap is two lines and not
+   three. */
+.post-content hr {
+  margin: calc(2 * var(--space-line)) 0;
+}
+
+/* A paragraph that introduces a list belongs to it: no gap between them. */
 p:has(+ ul), p:has(+ ol) {
-  margin-bottom: 0.3rem;
+  margin-bottom: 0;
 }
 
 .post-list .date {
@@ -231,14 +560,15 @@ p:has(+ ul), p:has(+ ol) {
   font-variant-numeric: tabular-nums;
 }
 
-/* Quoted voice: bold, flush with the body text, marked by an opening quote
-   hanging in the left margin — so quotes read as quotes without breaking the
-   leading grid the way a size or colour change would. */
+/* Quoted voice: 600 rather than 400, flush with the body text, marked by an
+   opening quote hanging in the left margin — so quotes read as quotes without
+   breaking the leading grid the way a size change would. It was `bold`, which
+   is 700 and a weight the site no longer loads. */
 blockquote {
-  position: relative;
   margin-left: 0;
   padding-left: 0;
-  font-weight: bold;
+  position: relative;
+  font-weight: 600;
 }
 
 blockquote::before {

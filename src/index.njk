@@ -7,7 +7,12 @@ description: "Ralph Hawkins is a service designer in the public sector, currentl
 {% if latestPost %}
 <script>
   {# replace() keeps the homepage out of history so Back doesn't bounce
-     the visitor forward into a redirect loop. #}
+     the visitor forward into a redirect loop.
+
+     ?from=home tells auto-scroll.js not to scroll past the running head on
+     this one arrival. It is the only arrival with no preceding page, so the
+     name and the intro are worth seeing; every other way into a post has
+     been through them already. #}
   window.location.replace("{{ latestPost.url }}?from=home");
 </script>
 <noscript>

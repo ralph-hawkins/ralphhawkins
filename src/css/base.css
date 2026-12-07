@@ -1,12 +1,14 @@
 /* Cross-document view transition. The page chrome (header, main, footer) is
    pulled into its own snapshot groups and swaps instantly — cross-fading two
    scrolled documents ghosts their text through each other. What is left in the
-   root snapshot is the gradient blob and the tint over it, so navigating reads
-   as the colours gliding from one post's seed to the next under a stable page.
+   root snapshot is the page background, which cross-fades under them.
 
-   main has a background of its own, which is part of its element's snapshot,
-   so the panel cuts while the root cross-fades under it. It is a neutral tint
-   over a disc whose hue is what changes, so the step is small.
+   **There is very little left to see.** The root snapshot carried the blob
+   and the tint over it until the blob was removed on 2026-12-07, and the
+   cross-fade was the post's colour changing. The background is now one flat
+   colour on every page, so the root fade has nothing to fade between. The
+   rules below are kept because they cost nothing and are correct, and because
+   anything given a background here would need them again.
 
    Progressive enhancement — unsupported browsers just navigate. */
 @view-transition {
@@ -34,15 +36,10 @@ footer {
   animation: none;
 }
 
-/* The old chrome must vanish, not fade — main's glass is translucent, so a
-   lingering old snapshot would double-expose the text through it.
-
-   Which forces the panel to cut rather than fade, and that is the better of
-   the two anyway. Fading the incoming panel needs the old snapshot hidden, by
-   the line above, so nothing paints the panel while the fade runs: measured,
-   the sampled pixel drops to the bare page background and stays there for the
-   duration. A cut reads as a cut; half a second of unpainted background reads
-   as a fault. */
+/* The old chrome must vanish, not fade. It mattered most while main carried
+   a translucent panel, where a lingering old snapshot double-exposed the text
+   through it; it is still right with no panel, because two scrolled documents
+   fading through each other is the thing the instant swap exists to avoid. */
 ::view-transition-old(hero),
 ::view-transition-old(content),
 ::view-transition-old(site-footer) {
@@ -51,21 +48,14 @@ footer {
 
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 0.5s;
+  animation-duration: var(--duration-large);
+  animation-timing-function: var(--easing-standard);
 }
 
 @media (prefers-reduced-motion: reduce) {
   @view-transition {
     navigation: none;
   }
-}
-
-/* Overscroll: the canvas behind the page carries the post's colour — the
-   post's 20% blob tint (inlined on <html> in base.njk), or the plain site
-   background elsewhere — so iOS chrome, rubber-band area and page read as
-   one surface. */
-html {
-  background: var(--color-overscroll, var(--color-background));
 }
 
 body {
@@ -78,70 +68,48 @@ body {
      container, it neither breaks position: sticky nor silently clips
      anything that legitimately hangs into the container's padding. */
   overflow-wrap: anywhere;
-  scroll-padding-bottom: 5rem;
+  scroll-padding-bottom: calc(2 * var(--space-line));
   min-height: 100vh;
-  position: relative;
-  /* Now that html paints its own (overscroll) background, body's no longer
-     propagates to the canvas — it paints on body itself, which would cover
-     the negative-z blob layer. A stacking context on body puts its
-     background beneath its negative-z children again. */
-  z-index: 0;
   display: flex;
   flex-direction: column;
 }
 
-body::before {
-  content: '';
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  /* The recipe lives in variables.css — see there for why it is named rather
-     than spelt out here. */
-  background-image: var(--blob-gradient);
-  /* Softened here as well as by main's backdrop-filter, not instead of it: on
-     the disc so the blur reaches the header too, which main cannot. Under the
-     post the two compose and the disc is blurred twice — see --blob-blur in
-     variables.css. */
-  filter: blur(var(--blob-blur));
-  opacity: var(--blob-opacity, 1);
-  z-index: -1;
-}
+/* Links. The underline thickens while the reader is on the link, which is
+   the whole of the hover and focus treatment — no colour change, no
+   background, nothing that moves the text.
 
-/* The base surface: a flat tint over the blob for the whole page, and
-   deliberately no filter.
-
-   This sheet is what the header shows, on its own and unfiltered. The post
-   lays its own glass over the top of it — a tint and a backdrop blur, see the
-   panel in layout.css — so the two surfaces are the same sheet and then one
-   more, and the rule at the top of the post is the line where the second one
-   starts. The header being unfiltered is what makes that boundary mean
-   something; filter the page and there is nothing left for the panel to be
-   distinct from.
-
-   Fixed, because the blob beneath it is fixed: the pair stay registered as
-   the page scrolls and the content slides over both. Same z-index as the
-   blob and later in tree order, which puts it above the blob; everything
-   else clears it either by being positioned (the header at 0, main at 2) or
-   simply by being in flow, which paints after negative z-index anyway. */
-body::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: var(--glass-tint);
-}
-
+   The offset is a rem rather than the 0.1em it was, so the line sits 3px
+   clear of the baseline at both type steps instead of growing with the type.
+   Thickening does not move it, so nothing shifts under the pointer. */
 a {
   color: var(--color-link);
   text-decoration: underline;
-  text-decoration-thickness: var(--hairline-width);
-  text-underline-offset: 0.1em;
-  transition: background-color 0.2s cubic-bezier(0.2, 0, 0.4, 1);
+  text-decoration-thickness: var(--underline-thickness);
+  text-underline-offset: var(--underline-offset);
+  transition: text-decoration-thickness var(--duration-small) var(--easing-standard);
 }
 
+/* Focus applies everywhere; hover is held back to devices that have one, so
+   a tap on a phone does not leave a link looking permanently hovered. */
+a:focus-visible {
+  text-decoration-thickness: var(--underline-thickness-active);
+}
+
+@media (hover: hover) {
+  a:hover {
+    text-decoration-thickness: var(--underline-thickness-active);
+  }
+}
+
+/* REDUCED MOTION
+   ------------------------------------------------------------------------
+   The page transitions are off above, at the @view-transition rule. Here:
+   the disc does not animate in, and the arrows do not move (components.css
+   holds that one, next to the arrows).
+
+   **The underline still thickens, with no transition.** The preference asks
+   not to see movement, not to lose the one signal that says which link is
+   under the pointer — so it changes, it just changes at once. */
 @media (prefers-reduced-motion: reduce) {
   a {
     transition: none;
@@ -168,9 +136,15 @@ a:focus-visible {
   text-decoration: none;
 }
 
+/* Every rule line on the site. **No margin of its own**: there are four
+   different hrs — the one under the running head, the one above a post's
+   colophon, the footer's two, and the 404's pair — and each wants a different
+   gap, in whole lines, set where it is used. A default here would be a value
+   three of the four then had to override.
+
+   Drawn as a border, not height+background, so it shares the one --hairline
+   declaration with every other rule line. */
 hr {
-  margin: var(--spacing-xl) 0;
-  /* Drawn as a border, not height+background, so it shares the one
-     --hairline declaration with every other rule line. */
+  margin: 0;
   border-top: var(--hairline);
 }
