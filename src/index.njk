@@ -2,17 +2,17 @@
 layout: base
 description: "Ralph Hawkins is a service designer in the public sector, currently at NHS England. Weekly notes on the work of designing public services."
 ---
-{# Get latest public weeknote (excludes preview posts) #}
+{# The latest public week note; preview drafts are not in this collection. #}
 {% set latestPost = collections.publicWeeknotes | reverse | first %}
 {% if latestPost %}
 <script>
-  {# replace() keeps the homepage out of history so Back doesn't bounce
-     the visitor forward into a redirect loop.
+  {# replace() rather than assign(), so the homepage stays out of history
+     and Back does not bounce the reader forward into the redirect again.
 
      ?from=home tells auto-scroll.js not to scroll past the running head on
-     this one arrival. It is the only arrival with no preceding page, so the
-     name and the intro are worth seeing; every other way into a post has
-     been through them already. #}
+     this one arrival: it is the only arrival with no preceding page, so the
+     name and intro are worth seeing. auto-scroll.js strips the parameter
+     from internal links on click, so it does not travel any further. #}
   window.location.replace("{{ latestPost.url }}?from=home");
 </script>
 <noscript>

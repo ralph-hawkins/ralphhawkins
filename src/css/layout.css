@@ -1,79 +1,48 @@
-/* THE TEXT COLUMN
-   ------------------------------------------------------------------------
-   One inset, the same on both sides, and the same on every page. It used to
-   be two different lengths — a left inset from a variable that a media query
-   narrowed below 30em, and a right one spelt out as `calc(var(--side-padding)
-   + 1.5em)` — so the column was not centred in the viewport on a phone, and
-   nothing on the page could be centred against it either.
+/* The text column. --content-width caps .container including its padding, so
+   the column is exactly 700px wherever the viewport reaches the cap.
 
-   --page-margin is 20px below 600px and 50px above, and --content-width is
-   50rem, so the text column is exactly 700px wherever the viewport is wide
-   enough to reach the cap and viewport − 40px below that. 335px at 375px of
-   viewport, which is the figure this was checked against. */
+   The margins are asymmetric below 600px, because the left one carries the
+   number gutter, and equal above it, which centres the column. See
+   variables.css for how both are measured. */
 .container {
   position: relative;
   max-width: var(--content-width);
   margin: 0 auto;
-  /* Asymmetric below 600px — the left margin carries the number gutter — and
-     equal above it, which is what centres the column on a desktop. Both
-     tokens; see variables.css for how they are measured. */
   padding-right: var(--page-margin-right);
   padding-left: var(--page-margin-left);
   width: 100%;
 }
 
-/* Keep the class name. excerpt.js matches the literal string
+/* Keep the class name: excerpt.js matches the literal string
    `<div class="post-content">` to find where the writing starts, so renaming
-   this silently degrades every generated meta description.
+   it silently degrades every generated meta description.
 
-   Four lines between the end of the writing and the colophon's rule, and the
-   last child's own margin is taken off so the gap is those four lines
-   whatever a post happens to end on — a paragraph (one line), a list (one
-   line, made of the last item's half and the list's half), an image, or a
-   heading. Without that the gap would be 4, 5 or 4.5 lines depending on the
-   post. */
+   Four lines from the end of the writing to the colophon rule. */
 .post-content {
   padding-bottom: calc(4 * var(--space-line));
 }
 
-/* The sections the build wraps around each heading are plain blocks, so a
-   trailing margin inside one collapses straight out through its bottom edge
-   and would add to the four lines above. Zeroing the last child of every
-   section is safe as well as necessary: where a section is followed by
-   another, the next one's own three lines are the larger margin and win
-   either way. */
+/* The last child's bottom margin is removed so those four lines are four
+   whatever a post ends on — a paragraph, a list, an image or a heading.
+
+   The sections the build wraps around each heading are plain blocks, so a
+   trailing margin inside one collapses out through its bottom edge and would
+   add to the four. Where a section is followed by another, the next one's
+   --space-above-h2 is larger and wins either way. */
 .post-content > :last-child,
 .post-content .note-section > :last-child,
 .post-content .note-subsection > :last-child {
   margin-bottom: 0;
 }
 
-/* THE RUNNING HEAD
-   ------------------------------------------------------------------------
-   The name and the intro, both at body size, on the left edge of the text
-   column: a line of space above the name, a line between it and the intro, a
-   line below the intro, and then the rule that opens main. Four gaps, all one
-   line, and the header comes out 234px tall on a phone and 256px on a
-   desktop.
+/* The running head: the name and intro at body size, on every page. One line
+   above the name, two below the intro. Both gaps are on the container rather
+   than on the name, and header is a flex item of body, which makes it a
+   block formatting context, so they cannot collapse out of it.
 
-   **Every page has it.** Until 2026-12-07 the notes list, the gallery and the
-   404 carried a masthead instead — the name at --font-size-title in a grid of
-   three equal thirds of the screen, nine tenths of the viewport tall, the
-   first third empty. All of that is gone: one header, one set of spacing on
-   the line grid, and the page's furniture stays where it is as a reader moves
-   between a post and the list.
-
-   The two outer gaps are on the container rather than on the name, so they
-   belong to the header rather than to the name. header is a flex item of
-   body, which makes it a block formatting context, so they do not collapse
-   out of it.
-
-   **They are no longer equal: one line above the name, two below the
-   intro.** Ralph's call, 2026-12-07. The gap above the name is the top of
-   the page and has the viewport edge above it; the gap below the intro has
-   to separate two different things — the running head from whatever the
-   page is about — and a single line read as too tight for that once the
-   rule under it went grey. */
+   Measured at 260px tall on a phone and 256px on a desktop; the phone is
+   taller because the intro wraps to more lines. auto-scroll.js scrolls to
+   main's top edge, which is this height. */
 header {
   position: relative;
   z-index: var(--z-header);
@@ -84,61 +53,39 @@ header > .container {
 }
 
 /* The last line of the intro owns no space below it: the container's bottom
-   padding is the gap to the rule, and the two would otherwise add to two
-   lines. */
+   padding is the gap to the rule, and the two would otherwise add. */
 .hero-intro > p:last-child {
   margin-bottom: 0;
 }
 
 main {
-  /* **main has no surface of its own.** It carried a tint and a
-     backdrop-filter until 2026-12-07 — the post frosted, the header not, and
-     that step at main's top edge was the whole separation between the two
-     halves of the page. Both went with the blob they were frosting: over a
-     flat background a tint of the background is the background, and a blur
-     of it is the same blur of nothing.
+  /* No background and no backdrop-filter, so main is not a containing block
+     for fixed-position descendants and carries no surface into its own view
+     transition snapshot.
 
-     Two things came back when they went: main is no longer a containing
-     block for fixed-position descendants (a non-none backdrop-filter makes
-     one, per Filter Effects 2), and main no longer carries a background into
-     its own snapshot on a view transition.
+     No overflow-x: clip. Nothing in main reaches the viewport edge, and a
+     clip would silently crop whatever overflows next — and would break the
+     sticky gutter figures.
 
-     No overflow-x: clip. Nothing in main reaches the viewport edge — no post
-     has a table or a code block, images are capped at 100%, and the arrows
-     and footnote numbers that hang into the column's margin sit clear of it —
-     and a clip would silently crop whatever overflows next.
-
-     **No top padding.** The rule below is main's first child and carries the
-     four lines under it, which is every page's first gap. The four lines at
-     the foot are the gap from the last thing on the page down to the footer's
-     rule, and they are here rather than on the colophon because every page
-     wants them, not only a post. */
+     No top padding: the rule below is main's first child and carries the gap
+     under it. The bottom padding is the gap from the last thing on the page
+     to the footer's rule, and is here rather than on the colophon because
+     every page wants it. */
   min-height: 100vh;
   padding: 0 0 calc(4 * var(--space-line));
 }
 
-/* The rule under the running head (base.njk), on every page. It is main's only
-   unwrapped child, so it spans the viewport with no 100vw arithmetic — which
-   would have added the scrollbar's width and, since main does not clip, shown
-   as a horizontal scrollbar.
+/* The rule under the running head, written in base.njk, on every page. It is
+   main's only unwrapped child, so it spans the viewport without 100vw
+   arithmetic — which would add the scrollbar's width and, since main does not
+   clip, show as a horizontal scrollbar.
 
-   It sits exactly on main's border edge. That used to need a negative top
-   margin to cancel main's own top padding; main has no top padding now, so
-   the rule lands there on its own.
+   It must stay inside main: auto-scroll.js scrolls to main's top edge, so a
+   rule above that lands off screen on arrival.
 
-   Four lines below it to whatever the page opens on: a post's title, the
-   notes list's heading, the 404's, or the gallery's first item. .page-title
-   declares the same four lines above itself, and the two collapse to four
-   rather than adding to eight — .container is not a block formatting context,
-   so the heading's margin passes through its top edge and meets the rule's. */
-/* Six lines below the rule to whatever the page opens on — the post date on
-   a week note, the page title everywhere else. Four until 2026-12-07.
-
-   **One value, and every page takes it**, which is the point: the gap
-   belongs to the rule rather than to what follows it, so a reader moving
-   between a post and the list sees the page's furniture stay where it was.
-   .page-title declares the same gap above itself and the two collapse to
-   six rather than adding to twelve. */
+   Six lines below it to whatever the page opens on — the post date on a week
+   note, the page title elsewhere. .page-title declares no margin of its own,
+   so this one value sets the gap on every page. */
 main > hr {
   margin: 0 0 calc(6 * var(--space-line));
 }

@@ -3,7 +3,7 @@
    A markdown-it core rule that groups each `##` with everything under it in
    a <section>, and each `###` inside that in a nested one.
 
-   **It exists for one reason: so a heading's number can be sticky.** A
+   It exists so a heading's number can be sticky. A
    sticky element stays put only while its containing block is on screen, and
    until this ran the number was generated content on the heading itself — so
    its containing block was the heading's own box. Measured on nexialist: the
@@ -19,7 +19,7 @@
    means matching tags with a regex and hoping no <section> appears in a code
    block.
 
-   **The footnote block closes every open section.** markdown-it-footnote
+   The footnote block closes every open section. markdown-it-footnote
    appends it at the end of the document, after this rule would otherwise
    have swallowed it into the last section — and the footnotes are apparatus
    about the whole post, not a part of its last section.

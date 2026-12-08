@@ -1,7 +1,7 @@
 // Anchor the "next post" arrow to the end of the first line of the link
-// text. CSS can't measure where the first line ends when text wraps, so we
-// take a Range over the link's content, grab the first ClientRect's right
-// edge, and pass that offset to the ::after via a custom property.
+// text. CSS cannot measure where the first line ends when text wraps, so a
+// Range over the link's content gives the first ClientRect's right edge, and
+// that offset is passed to the ::after as --arrow-x.
 (function () {
   const nodes = document.querySelectorAll('.post-nav-next');
   if (nodes.length === 0) return;

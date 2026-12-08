@@ -4,21 +4,9 @@
 // post date above and the week note number beside the title, and the title
 // itself set as large as what is left of the sheet will hold it.
 //
-// **The date and the number arrived on 2026-12-07**, Ralph's call, after the
-// page grew a gutter of figures. The card carried the title alone from
-// 2026-08-17 until then; see the furniture section below for what the gutter
-// costs the title, which is the whole of the trade.
-//
-// **The disc went on 2026-12-07, with the blob it mirrored.** Until then the
-// card recreated the page's three-radial-gradient blob in oklch, hues seeded
-// from the slug, under a flat 44% sheet that composed the page's two tints —
-// and it was drawn in two passes, because the blur had to reach the blob
-// without reaching the type. All 62 cards were re-rendered without it.
-//
-// What that removal took with it, in case any of it is ever wanted back (it
-// is all in the git history): hueFromSlug, blobChroma, oklchToRgb, inGamut,
-// blobColor, seeded, discFor, blobBackground, glassTint, backdrop, blurSigma,
-// faviconDataUri, postColor, overscrollColor, and src/_11ty/slug-hash.js.
+// The card is rendered in one pass: type on a flat sheet. See the furniture
+// section below for what the gutter costs the title, which is the trade the
+// whole layout turns on.
 const fs = require("fs");
 const path = require("path");
 const matter = require("gray-matter");
@@ -116,32 +104,13 @@ function balancedWidth(text, fontSize, maxWidth) {
 
 // THE SHEET, AND THE MARGIN ROUND IT
 // ---------------------------------------------------------------------------
-// The card carries the title and nothing else — no week note, no date, no
-// standfirst — set as large as the sheet will hold it. With one item on it the
-// layout table has nothing left to place and the per-title fit has no other
-// block to be sized against, so both requires went on 2026-08-17.
+// The sheet is the margin and nothing else: 60px inside every edge, so
+// 1080 x 510 of a 1200 x 630 card. What the card shares with the page is the
+// face it is set in and the baseline its leading snaps to; its width is not
+// tied to the page's layout, because the card does not have the page's job.
 //
-// The sheet is now the margin, and nothing else: 60px inside every edge, so
-// 1080 x 510 of a 1200 x 630 card. It used to be five of the site's own
-// 211.89px modules across — 1059.47, which is a 70.26px margin either side —
-// by four rows of three page lines down.
-//
-// Both of those came off, and for the same reason: they were the page's terms
-// on a sheet that no longer has the page's job.
-//
-//   - The four rows placed nothing here. Being whole page lines they also
-//     floored the height budget to 468px of the 490 that margin allowed, and
-//     could not have used the rest at any margin.
-//   - The five modules capped 32 of the 57 titles. Those are the ones whose
-//     longest word already fills the sheet on its own, so no change to the
-//     height could move them, and the module tie was buying less than the type
-//     it cost. Measured across the set, widening the sheet with the margin is
-//     what takes the median gain off zero.
-//
-// What the card still shares with the page is the face it is set in and the
-// baseline its leading snaps to, which is the tie that was doing the work.
-// 60 rather than 70.26 is Ralph's call, taken on the numbers: it is the point
-// where every card gains and the margin is still unmistakably a margin.
+// 60px is the point at which every card in the set gains size against a
+// narrower sheet and the margin still reads as a margin.
 //
 // Satori has no CSS grid, so the title is placed absolutely from these
 // numbers.
@@ -156,40 +125,36 @@ const INK_BOTTOM = HEIGHT - CARD_MARGIN;
 
 // THE GUTTER
 // ---------------------------------------------------------------------------
-// The card now opens the way the post does: the date on its own line, the
-// week note number hanging to the left of the title.
+// The card opens the way the post does: the date on its own line, the week
+// note number hanging to the left of the title.
 //
-// One size for both, on every card — Ralph's call, taken against sizing them
-// per card from the title they sit beside. A card is read as a thumbnail, and
-// furniture that changed size with the title would make the set look
-// inconsistent at the size it is actually seen.
+// One size for both on every card, rather than sized per card from the title
+// beside them. A card is read as a thumbnail, and furniture that changed size
+// with the title would make the set look inconsistent at that size.
 //
 // 40px is derived rather than chosen. The page sets its small type at 16
 // against a 72px title, a ratio of 0.222; applied to the size this set of
 // titles runs at it gives 40, and at 40 the median title comes out 180px, so
 // 0.222 x 180 = 40.0. It is a fixed point rather than a number picked by eye.
 //
-// **What it costs the title**, measured across all 62 titles before it was
-// built: the median goes 201px to 181px, which is 10.5%, and the worst case
-// 22%. No title gains a line at this size or at any of 32, 48 and 56 — so the
-// cost is purely size and never a reflow. Those four sizes cost 8.5%, 10.5%,
-// 13.1% and 17.9% at the median; re-measure before moving it.
+// What it costs the title, measured across the whole set: the median goes
+// 201px to 181px, which is 10.5%, and the worst case 22%. No title gains a
+// line at this size or at 32, 48 or 56, so the cost is size and never a
+// reflow. Those four sizes cost 8.5%, 10.5%, 13.1% and 17.9% at the median.
+// Re-measure before moving it.
 const FURNITURE = 40;
 
 // The slot the number sits in, and the gap between it and the title column.
 // The gap is 0.3125em of the furniture size, which is --heading-number-gap
 // against --font-size-small on the page.
 //
-// **The page measures the slot as the width of "00.00" and this card cannot.**
-// The page asks for tabular figures, where every digit is the same width, so
-// five characters of "00.00" really is the widest number it can print.
-// Volksans' own figures are proportional — "5" is 24.0px at this size against
-// "1" at 16.0 — and Satori applies no font-variant-numeric, so here the widest
-// five characters are "55.55" at 107.20px, 9.60 wider than "00.00". Measuring
-// the slot the page's way left "58.85", the widest number the site can reach,
-// clearing the title column by 4.4px — correct, but by luck rather than by
-// construction. Four of the widest digit and a full stop is the real ceiling,
-// and it holds every number to 99.99 with room to spare.
+// The page measures this slot as the width of "00.00" and the card cannot.
+// The page asks for tabular figures, so five characters of "00.00" really is
+// the widest number it can print. Volksans' own figures are proportional —
+// "5" is 24.0px at this size against "1" at 16.0 — and Satori applies no
+// font-variant-numeric, so here the widest five characters are "55.55" at
+// 107.20px, 9.60 wider. Four of the widest digit plus a full stop is the real
+// ceiling, and it holds every number to 99.99.
 const WIDEST_DIGIT = Math.max(...[..."0123456789"].map((d) => metrics.width(d, FURNITURE)));
 const SLOT = Math.ceil(4 * WIDEST_DIGIT + metrics.width(".", FURNITURE));
 const GUTTER = Math.round(SLOT + 0.3125 * FURNITURE);
@@ -313,12 +278,9 @@ const SHEET_COLOR = "#EBEDF0";
 // The card's type: the post date, the week note number and the title, in the
 // arrangement the page opens with.
 //
-// It carried five blocks placed from the poster's layout table until
-// 2026-08-17, then the title alone until 2026-12-07, when the page grew its
-// gutter and Ralph asked the card to match it. Three blocks is not a return to
-// the five: the standfirst and the separate week-note label are still only on
-// the page, and these two sit in the gutter rather than in the measure, so
-// what a reader sees at thumbnail size is still the title.
+// Three blocks and no more. The standfirst and a separate week-note label
+// stay on the page: these two sit in the gutter rather than in the measure,
+// so what a reader sees at thumbnail size is still the title.
 //
 // No crop. Nothing is clipped to an em box here: the size is solved so the
 // words fit, rather than fitted to a target and then cut.
@@ -354,16 +316,13 @@ function foreground({ title, date, number }) {
 
   // The date's own baseline, put where its ink sits on the top margin.
   //
-  // **It is pinned there rather than hung a fixed gap above the title**, which
-  // was how this was first built and is the page's literal relationship. The
-  // title is anchored to the bottom margin, so hanging the date off it sank
-  // the pair down the card together whenever the title did not fill its box —
-  // on 19 of the 63 cards, and as far as 312px down on "Provocagram", which
-  // left a large empty band over a date floating in the middle of the card.
-  // Ralph's call, 2026-12-07, taken on the two renders side by side. A card is
-  // read as a thumbnail, so the set reading consistently beats any one card
-  // repeating the page exactly — and the page's date does not float either: it
-  // sits at the top of the content, under the rule.
+  // Pinned to the top margin rather than hung a fixed gap above the title.
+  // The title is anchored to the bottom margin, so hanging the date off it
+  // sinks the pair down the card whenever the title does not fill its box —
+  // measured on 19 of 63 cards, as far as 312px down, leaving a band of empty
+  // sheet over a date floating in the middle. A card is read as a thumbnail,
+  // so the set reading consistently matters more than one card repeating the
+  // page exactly.
   //
   // The title's box is still short by this block's ink and the gap, so the gap
   // is now a floor rather than a fixed distance: the title can never come
@@ -406,9 +365,7 @@ function foreground({ title, date, number }) {
         height: HEIGHT,
         display: "flex",
         position: "relative",
-        // The sheet. It came from backdrop() until 2026-12-07, which was
-        // rendered and blurred in a pass of its own under this one; with the
-        // disc gone there is one element and it paints its own background.
+        // The sheet: one element painting its own flat background.
         backgroundColor: SHEET_COLOR,
         fontFamily: "volksans",
       },
@@ -472,7 +429,7 @@ function card(parts) {
 // therefore re-renders the whole set, which takes a few seconds and is the
 // correct answer rather than a fast wrong one.
 //
-// **One thing it cannot see is a commit.** The date and the iteration are
+// One thing it cannot see is a commit. The date and the iteration are
 // derived from git history, which can change without any file's mtime
 // changing — so a card can go stale locally after a commit. `npm run clean`
 // is the fix; CI never hits it, because a fresh checkout has no _site.
@@ -502,10 +459,10 @@ function isFresh(outputPath, ...sourcePaths) {
 // one. A draft takes no number and does not push the posts after it along,
 // which is what excluding it from the collection does.
 //
-// **Sorted on the date, with the filename as the tie-break**, because that is
-// Eleventy's own collection order and because the two are not the same thing:
-// 2025-03-08-everyone-wants-a-map carries `date: 2025-03-09`, so filename
-// order and date order agree across this set by luck rather than by rule.
+// Sorted on the date with the filename as the tie-break, which is Eleventy's
+// own collection order. The two are not the same thing: a post's front-matter
+// date can disagree with the date in its filename, so sorting on the filename
+// alone would eventually number the set differently from the site.
 function postList() {
   const posts = fs.readdirSync(POSTS_DIR)
     .filter((file) => file.endsWith(".md"))

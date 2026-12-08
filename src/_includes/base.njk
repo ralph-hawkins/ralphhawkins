@@ -1,66 +1,46 @@
-{#- One flag, for the few things a week note has that other pages do not: the
-   poster, two scripts and the colophon.
-
-   Every page is the same shape otherwise — running head, full-width rule,
-   then what the page is about. The `hero: false` front-matter flag is gone
-   along with the masthead it used to drop. -#}
+{#- One flag for the few things a week note has that other pages do not: the
+   poster, the arrow script, the colophon and the arrival fade. Every page is
+   the same shape otherwise — running head, full-width rule, then what the
+   page is about. -#}
 {%- set isWeeknote = tags and 'weeknotes' in tags -%}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     {% include "head-common.njk" %}
-    {#- auto-scroll.js, on every page.
-
-       It opens a page at the foot of the running head, so the reader lands on
-       what the page is about rather than on the name and intro they have just
-       come through. Not when / has redirected here — see ?from=home in
-       src/index.njk — and not on a reload or a Back, where the browser is
-       about to restore a position of its own.
-
-       It was week notes only until 2026-12-08. Every page is shaped like a
-       post now, so every page arrives like one: the notes list, the gallery
-       and the 404 all open on the rule with their title under it.
-
-       grid.js is gone: it drew the poster's module grid on Ctrl+Alt+G and the
-       poster has no grid to draw. #}
+    {#- Opens the page at the foot of the running head. Not when / has
+       redirected here — see ?from=home in src/index.njk — and not on a reload
+       or a Back, where the browser restores a position of its own. #}
     <script src="/js/auto-scroll.js" defer></script>
-    {#- post-nav-arrow.js is still week notes only: it positions the "next
-       post" arrow at the end of the first line of its link text, which CSS
-       cannot measure, and only week notes have that navigation. -#}
+    {#- Week notes only: it positions the "next post" arrow at the end of the
+       first line of its link text, and only week notes have that
+       navigation. -#}
     {%- if isWeeknote %}
     <script src="/js/post-nav-arrow.js" defer></script>
     {%- endif %}
 </head>
-<body>
+{#- is-weeknote scopes the arrival fade in base.css to posts. Only a week
+   note has a title to hold still while the rest of the page arrives. -#}
+<body{% if isWeeknote %} class="is-weeknote"{% endif %}>
   <a class="skip-link" href="#main">Skip to main content</a>
-  {#- THE RUNNING HEAD, on every page.
+  {#- The running head, on every page: the name and two intro lines at body
+     size, then the rule that opens main. Measured at 260px tall on a phone
+     and 256px on a desktop, the phone being taller because the intro wraps
+     to more lines. auto-scroll.js scrolls to exactly this height.
 
-     The name and the two intro lines at body size, the name at 600, a line of
-     space above it, a line between them, a line below — and then the rule that
-     opens main. 234px tall on a phone and 256px on a desktop.
-
-     **Every page is this shape now.** The notes list, the gallery and the 404
-     carried a masthead until 2026-12-07: the name at --font-size-title in a
-     grid of three equal thirds of the screen, nine tenths of the viewport
-     tall. One header means one set of spacing to keep on the line grid, and a
-     reader moving between a post and the list sees the page's furniture stay
-     where it was.
-
-     The name is not a link. The site has no homepage to point it at — /
-     redirects to the latest post — and a name that navigates somewhere the
-     reader has not asked to go is worse than a name that is simply the name.
+     The name is not a link: / redirects to the latest post, so there is no
+     homepage to point it at.
 
      masthead.name is the one home for the string; never write it here. -#}
   <header>
     <div class="container">
       <p class="hero-title label">{{ masthead.name }}</p>
-      {#- Wrapped rather than two bare paragraphs so the pair can be addressed
-         as one block, and so the gap below the intro is the container's
-         padding rather than whichever paragraph happens to be last. -#}
+      {#- Wrapped so the pair can be addressed as one block, and so the gap
+         below the intro is the container's padding rather than whichever
+         paragraph happens to be last. -#}
       <div class="hero-intro">
         <p>
           I’m a service designer who works in the public sector,
-          currently with NHS England helping people avoid illness or catch it early.
+          currently with NHS England helping people avoid illness or catch it early.
         </p>
         {% if page.url.startsWith('/graphic-design/') %}
         <p>I also studied graphic design.</p>
@@ -73,15 +53,14 @@
     </div>
   </header>
   <main id="main">
-    {#- The rule under the running head, on every page. It is main's only
-       unwrapped child, so it spans the viewport with no 100vw arithmetic —
-       which would have added the scrollbar's width and, since main does not
-       clip, shown as a horizontal scrollbar.
+    {#- The rule under the running head. It is main's only unwrapped child, so
+       it spans the viewport without 100vw arithmetic, which would add the
+       scrollbar's width and, since main does not clip, show as a horizontal
+       scrollbar.
 
-       main carries no top padding, so the rule sits on main's border edge,
-       which is exactly where the backdrop-filter region begins: the line and
-       the step are the same line. Four lines below it to whatever the page
-       opens on. See main > hr in layout.css. -#}
+       main has no top padding, so the rule sits on its border edge. It must
+       stay inside main, because auto-scroll.js scrolls to main's top edge.
+       See main > hr in layout.css for the gap below it. -#}
     <hr>
     {%- if isWeeknote %}
     {#- The article wraps the poster as well as the body copy, so the h1 stays

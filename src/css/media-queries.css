@@ -1,13 +1,5 @@
-/* **This file is nearly empty on purpose, and that is the change.**
+/* Empty. The one breakpoint on the site is 600px, declared in variables.css
+   next to the tokens it changes.
 
-   It used to hold the one breakpoint that narrowed the column's inset below
-   30em, back when heading sizes were fluid clamps and this was the only
-   query on the site. Both of those are gone: the type scale now steps once at
-   600px, and that step lives with the tokens in variables.css, where the
-   values it changes are declared. A reader looking for what changes at 600px
-   should find it next to what it changes, not in a file at the end of the
-   cascade.
-
-   The import order still puts this last, so anything genuinely responsive
-   that cannot live with its own rule has somewhere to go. Nothing does
-   today. */
+   The import order still places this last, so a rule that has to beat another
+   on source order alone has somewhere to go. */

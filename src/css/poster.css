@@ -1,61 +1,21 @@
-/* THE POST POSTER — the title and standfirst a week note opens on.
-   ------------------------------------------------------------------------
-   Two blocks in the text column: a title at --font-size-title and, where the
-   post has a description, a standfirst under it. Four lines of space below
-   the rule above it, one line between the two blocks, four lines down to the
-   writing — all whole multiples of --space-line, like every other gap on the
-   site.
+/* The post poster: the title and standfirst a week note opens on. Two blocks
+   in the text column, sized by the title and standfirst tokens. */
 
-   **This file was 616 lines and is now 60, most of them this note.** What
-   went, and why it is not coming back:
-
-   - **The sheet.** The poster was a full-bleed sheet derived from the body
-     column: one module was a third of the text measure, and the sheet was the
-     measure plus whole modules either side, so its column lines always landed
-     on the body's own edges and divisions. It needed container query units
-     throughout (cqw, because a custom property holding 100% means four
-     different lengths in four different properties), a computed breakpoint
-     substituted into the stylesheet by the build, and a 90-line comment
-     explaining both. The poster now sits in the text column like everything
-     else, so there is no sheet to derive and no breakpoint to compute.
-   - **The per-title fit.** The title's size was solved off the real WOFF at
-     build time and delivered as six custom properties on the element, so the
-     type filled its measure whatever the title's length. See DISPLAY TYPE in
-     typography.css for what that cost.
-   - **The height budget.** `font-size` was a `min()` of three terms, the
-     third of which divided a 75svh sheet by the line count so a long title
-     stayed above the fold. With a fixed size there is nothing to budget.
-   - **The baseline machinery.** An `@supports (width: mod(3px, 2px))` block
-     put every block's first baseline on a 4.29px grid, by computing the
-     half-leading from the face's own ascent and descent and shifting the
-     block by the remainder. It was exact — 270 of 270 combinations, worst
-     error 0.063px — and it is unnecessary now: the leading is a whole number
-     of pixels and every gap is a whole number of lines, so the type sits on
-     the rhythm by construction rather than by correction.
-   - **The grid overlay** on Ctrl+Alt+G, which drew the module and baseline
-     grid over the poster from the same properties the layout was built from.
-     It existed to check the derivation above; there is no longer a
-     derivation to check. src/js/grid.js went with it, and the script tag in
-     base.njk, which is 1 kB off every post. */
-/* Six lines down to the writing, where it was four. Ralph's call,
-   2026-12-07: the standfirst is a sentence about the post and the first
-   paragraph is the post, so the break between them is the biggest on the
-   page and now reads as one. */
+/* Six lines down to the writing: the largest gap on the page, because the
+   standfirst is a sentence about the post and what follows is the post. */
 .poster {
   margin-bottom: calc(6 * var(--space-line));
 }
 
-/* The last block owns no space below it, so the four lines above are the gap
-   to the writing whether or not the post has a standfirst. Without this a
-   post with no description would have five: the title's own line below, and
-   then the poster's four. */
+/* The last block owns no space below it, so the gap to the writing is the
+   six lines above whether or not the post has a standfirst. Without this a
+   post with no description gets the title's own line below as well. */
 .poster > :last-child {
   margin-bottom: 0;
 }
 
-/* The standfirst: the post's description, set one step below the title and at
-   400, so it reads as the title's sentence rather than as a second heading.
-   It is the only size on the site between body copy and display type. */
+/* The post's description, one step below the title and at 400 so it reads as
+   the title's sentence rather than a second heading. */
 .poster__standfirst {
   font-size: var(--font-size-standfirst);
   line-height: var(--line-height-standfirst);

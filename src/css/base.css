@@ -1,16 +1,9 @@
-/* Cross-document view transition. The page chrome (header, main, footer) is
-   pulled into its own snapshot groups and swaps instantly — cross-fading two
-   scrolled documents ghosts their text through each other. What is left in the
-   root snapshot is the page background, which cross-fades under them.
+/* Cross-document view transitions. header, main and footer are pulled into
+   their own snapshot groups and swap instantly; cross-fading two documents
+   scrolled to different places ghosts their text through each other. What is
+   left in the root snapshot is the page background.
 
-   **There is very little left to see.** The root snapshot carried the blob
-   and the tint over it until the blob was removed on 2026-12-07, and the
-   cross-fade was the post's colour changing. The background is now one flat
-   colour on every page, so the root fade has nothing to fade between. The
-   rules below are kept because they cost nothing and are correct, and because
-   anything given a background here would need them again.
-
-   Progressive enhancement — unsupported browsers just navigate. */
+   Unsupported browsers navigate as normal. */
 @view-transition {
   navigation: auto;
 }
@@ -36,10 +29,8 @@ footer {
   animation: none;
 }
 
-/* The old chrome must vanish, not fade. It mattered most while main carried
-   a translucent panel, where a lingering old snapshot double-exposed the text
-   through it; it is still right with no panel, because two scrolled documents
-   fading through each other is the thing the instant swap exists to avoid. */
+/* The old chrome vanishes rather than fades. A lingering old snapshot
+   double-exposes the text of the incoming page. */
 ::view-transition-old(hero),
 ::view-transition-old(content),
 ::view-transition-old(site-footer) {
@@ -58,15 +49,49 @@ footer {
   }
 }
 
+/* Post arrival: the title paints immediately, everything else fades in after
+   --duration-small. Week notes only, via .is-weeknote on body from base.njk.
+
+   opacity: 0 is only inside the keyframes. A browser that cannot run the
+   animation ignores the animation property, never applies the 0, and shows
+   the page as normal. A static opacity: 0 would leave it blank.
+
+   Opacity only — a transform or a position would reflow and move the target
+   auto-scroll.js scrolls to. */
+@keyframes post-arrival {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* Every block of a post except the title. The title is inside .poster, so
+   .poster is not animated and its standfirst fades on its own.
+
+   no-preference rather than switching off again under reduce, so this nine
+   selector list exists once. A browser that does not know the query shows
+   the page without animating it. */
+@media (prefers-reduced-motion: no-preference) {
+  .is-weeknote header,
+  .is-weeknote main > hr,
+  .is-weeknote .note-date,
+  .is-weeknote .note-number,
+  .is-weeknote .poster__standfirst,
+  .is-weeknote .post-content,
+  .is-weeknote .colophon-rule,
+  .is-weeknote .post-colophon,
+  .is-weeknote footer {
+    animation: post-arrival var(--duration-arrival) var(--easing-fade)
+               var(--duration-small) both;
+  }
+}
+
 body {
   color: var(--color-text);
   background: var(--color-background);
   font-family: var(--font-family);
-  /* Safety net for unbroken content (e.g. a long URL in a post): break the
-     word rather than push the page sideways. Inherited, so one declaration
-     reaches every text node — and unlike overflow-x: hidden on the scroll
-     container, it neither breaks position: sticky nor silently clips
-     anything that legitimately hangs into the container's padding. */
+  /* Breaks an unbroken string, such as a long URL, rather than letting it
+     push the page sideways. Inherited, so one declaration covers every text
+     node; unlike overflow-x: hidden it does not break position: sticky or
+     clip anything hanging into the container's padding. */
   overflow-wrap: anywhere;
   scroll-padding-bottom: calc(2 * var(--space-line));
   min-height: 100vh;
@@ -74,13 +99,9 @@ body {
   flex-direction: column;
 }
 
-/* Links. The underline thickens while the reader is on the link, which is
-   the whole of the hover and focus treatment — no colour change, no
-   background, nothing that moves the text.
-
-   The offset is a rem rather than the 0.1em it was, so the line sits 3px
-   clear of the baseline at both type steps instead of growing with the type.
-   Thickening does not move it, so nothing shifts under the pointer. */
+/* The underline thickens while the reader is on the link. The offset is a
+   rem, not an em, so the line sits 3px clear at both type steps instead of
+   growing with the type; thickening does not move it. */
 a {
   color: var(--color-link);
   text-decoration: underline;
@@ -89,41 +110,27 @@ a {
   transition: text-decoration-thickness var(--duration-small) var(--easing-standard);
 }
 
-/* Hover is held back to devices that have one, so a tap on a phone does not
-   leave a link looking permanently hovered. Focus is not held back: it
-   applies everywhere, and all of its treatment is the one rule below.
-
-   An `a:focus-visible { text-decoration-thickness }` rule sat here too,
-   until 2026-12-08. It never did anything: the focus rule below sets
-   `text-decoration: none`, and that shorthand resets thickness along with
-   the line, so a focused link computed `auto` rather than the 2px this
-   asked for. Measured before removing it. */
+/* Hover is held back to devices that have one, so a tap does not leave a
+   link looking permanently hovered. Focus is not: all of its treatment is
+   the a:focus-visible rule below. */
 @media (hover: hover) {
   a:hover {
     text-decoration-thickness: var(--underline-thickness-active);
     background-color: var(--color-focus);
   }
 
-  /* A visited link goes back to the unvisited colour while the pointer is
-     on it, so hovering says "this is the link you are about to follow"
-     rather than "this is one you have read".
-
-     It beats a:visited on specificity — two pseudo-classes against one —
-     so it works wherever it sits in the file. */
+  /* A visited link returns to the unvisited colour under the pointer. It
+     beats a:visited on specificity, so its position in the file does not
+     matter. */
   a:visited:hover {
     color: var(--color-link);
   }
 }
 
-/* REDUCED MOTION
-   ------------------------------------------------------------------------
-   The page transitions are off above, at the @view-transition rule. Here:
-   the disc does not animate in, and the arrows do not move (components.css
-   holds that one, next to the arrows).
-
-   **The underline still thickens, with no transition.** The preference asks
-   not to see movement, not to lose the one signal that says which link is
-   under the pointer — so it changes, it just changes at once. */
+/* The underline still thickens under reduced motion, without the transition:
+   the preference asks not to see movement, not to lose the signal that says
+   which link is under the pointer. Page transitions are switched off at the
+   @view-transition rule above; the arrows are in components.css. */
 @media (prefers-reduced-motion: reduce) {
   a {
     transition: none;
@@ -134,18 +141,15 @@ a:visited {
   color: var(--color-link-visited);
 }
 
-/* THE FOCUS STYLE, and all of it is here — there is no second
-   a:focus-visible rule to keep in step.
+/* The whole focus style. The minus sign on the top offset is here rather
+   than in the token, so --focus-offset-top stays a plain length.
 
-   The yellow block and the black bar under it, which is GOV.UK's focus
-   state. The minus sign on the top offset lives here rather than in the
-   token, so --focus-offset-top reads as a plain length like every other.
+   The transparent outline is for Windows High Contrast Mode, which discards
+   background and box-shadow and paints the outline.
 
-   The transparent outline is for Windows High Contrast Mode, which throws
-   background and box-shadow away and paints the outline instead.
-
-   `text-decoration: none` takes the underline off: the black bar is drawn
-   where the underline would be, so keeping both would draw two lines. */
+   text-decoration: none because the black bar is drawn where the underline
+   would be. Note that this shorthand also resets text-decoration-thickness,
+   so setting that for :focus-visible anywhere has no effect. */
 a:focus-visible {
   outline: var(--focus-outline-width) solid transparent;
   color: var(--color-text);
@@ -155,14 +159,12 @@ a:focus-visible {
   text-decoration: none;
 }
 
-/* Every rule line on the site. **No margin of its own**: there are four
-   different hrs — the one under the running head, the one above a post's
-   colophon, the footer's two, and the 404's pair — and each wants a different
-   gap, in whole lines, set where it is used. A default here would be a value
-   three of the four then had to override.
+/* Every rule line on the site. No margin: the five hrs — under the running
+   head, above a post's colophon, the footer's two, and in the notes list —
+   each want a different gap, set where they are used.
 
-   Drawn as a border, not height+background, so it shares the one --hairline
-   declaration with every other rule line. */
+   Drawn as a border so it shares the --hairline declaration with the notes
+   list's year and month borders. */
 hr {
   margin: 0;
   border-top: var(--hairline);

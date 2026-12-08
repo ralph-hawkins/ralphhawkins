@@ -1,138 +1,106 @@
 :root {
-  /* Colors */
   --color-text: #0b0c0c;
   --color-link: #0b0c0c;
-  /* GOV.UK's secondary text colour, #505a5f, scaled 0.70 on every channel:
-     same hue, darker. **It is dark for a measured reason — do not lighten it
-     back towards the GOV.UK value.** Swept over all 360 hues at the disc's
-     foot (L 0.74, the gamut search random-gradients.js uses), #505a5f sits at
-     4.18:1 on the header's own surface at hue 328, below the 4.5:1 AA floor
-     and once shipping. This measures 5.04:1 there. The visited link is the
-     binding case on the whole site; body text is nowhere near it at 9.22:1. */
+
+  /* GOV.UK's secondary text colour scaled 0.70 on every channel: same hue,
+     darker. Do not lighten it back towards #505a5f — the visited link is the
+     binding contrast case on the site, and the lighter value measured 4.18:1
+     against a surface this one measures 5.04:1 against. Body text is nowhere
+     near the floor at 9.22:1. */
   --color-link-visited: #383f43;
 
-  /* Everything on the page that is not the writing: the figures in the left
-     gutter, the post date above a title, and — since 2026-12-07 — every rule
-     line, through --hairline below. GOV.UK's own secondary text colour, and
-     the value --color-link-visited is derived from — so it adds no new hue
-     to a site that has no colour, it just stops one rung short of the
-     writing.
+  /* Everything that is not the writing: the figures in the left gutter, the
+     post date, and every rule line through --hairline below.
 
-     **Measured against --color-background: 6.03:1**, where the body text is
-     16.70:1. That is over the 4.5:1 AA floor for text of any size, which
-     matters even though the figures are marked decorative and never read
-     aloud: a sighted reader uses them, so they are text whatever the
-     accessibility tree says. Two rungs lighter (#6f777b) comes out at
-     3.89:1 and would only pass as a non-text mark, so this is as light as
-     the gutter goes without changing what it is. */
+     6.03:1 against --color-background, where body text is 16.70:1. That is
+     over the 4.5:1 AA floor for text of any size, which applies here even
+     though the figures are marked decorative: a sighted reader uses them.
+     Two rungs lighter (#6f777b) is 3.89:1 and would pass only as a non-text
+     mark. */
   --color-text-secondary: #505a5f;
+
   --color-focus: #ffdd00;
   --color-background: #EBEDF0;
 
-  /* Every rule line on the site — hrs, footer dividers, list borders — is
-     this one hairline; the width alone also sizes link underlines.
-
-     **It is --color-text-secondary, the gutter's grey, not the body
-     colour.** Ralph's call, 2026-12-07. A rule divides the page rather than
-     saying anything on it, so it belongs with the figures in the margin
-     rather than with the writing. Measured at 6.03:1 on the background,
-     which is double the 3:1 that WCAG 2.2's non-text contrast rule (1.4.11,
-     AA) asks of a line that carries meaning — and the rules here do carry
-     it: the one under the running head is where a page's content starts,
-     and the one above the colophon is where its writing ends.
-
-     Three rules use it and all three are rule lines: `hr` in base.css, and
-     the year and month borders in components.css. Nothing else on the site
-     draws a border, so changing this changes every line and nothing else. */
-  /* MOTION
-     ---------------------------------------------------------------------
-     Two durations and one easing curve for everything that moves. The rule
-     the set is built on: motion only ever answers something the reader has
-     done. Nothing loops, nothing moves while the page is being read, and
-     type never moves at all.
-
-     --duration-small is for a thing the reader is pointing at — an arrow, an
-     underline — where the movement has to finish before they have finished
-     looking. --duration-large is for the page changing underneath them,
-     which is now the view transition's root cross-fade and nothing else.
-
-     The curve leaves immediately and settles slowly, which reads as the
-     thing being moved rather than played. */
+  /* Motion. --duration-small is for something the reader is pointing at;
+     --duration-large for the page changing underneath them, which is the
+     view transition's root cross-fade. --easing-standard leaves at once and
+     settles slowly, for anything moved to a place; --easing-fade is for
+     something appearing or disappearing, where there is no travel to lead. */
   --duration-small: 150ms;
   --duration-large: 400ms;
-  --easing-standard: cubic-bezier(0.2, 0, 0, 1);
 
-  /* How far a post-nav arrow moves on hover or focus. A quarter of a rem is
-     4px, which is enough to see at the arrow's size and small enough that
-     the arrow stays obviously the same mark. */
+  /* The post arrival fade. Separate from --duration-large, which the view
+     transition also uses. */
+  --duration-arrival: 600ms;
+
+  /* How long the arrival scroll takes. Read by src/js/auto-scroll.js off
+     :root, so the number lives here even though the thing it times is in
+     JavaScript. Declare it in ms; the script also parses s. */
+  --duration-scroll: 700ms;
+
+  --easing-standard: cubic-bezier(0.2, 0, 0, 1);
+  --easing-fade: ease;
+
+  /* How far a post-nav arrow moves on hover or focus: enough to see at the
+     arrow's size, small enough that it stays the same mark. */
   --arrow-shift: 0.25rem;
 
   /* The gap between the end of a post-nav link's first line and the arrow
-     after it. It was 0.4em of the body size, which is 7.2px at this step
-     and 8.8px at the next — so this is the nearest whole pixel to each,
-     and the arrow sits within a quarter of a pixel of where it did. An em
-     here tracked the type the way --letter-spacing-title has to; a gap
-     does not, so it comes off the em like every other length. */
+     after it. Two values rather than an em, so it does not track the type. */
   --arrow-gap: 0.4375rem;
 
-  /* Link underlines. 1px normally and 2px while the reader is on the link,
-     3px clear of the baseline in both cases, so the thickening does not move
-     the line. Whole pixels at a 16px root. */
+  /* Link underlines: 1px normally, 2px while the reader is on the link, 3px
+     clear of the baseline in both cases so thickening does not move it. */
   --underline-thickness: 0.0625rem;
   --underline-thickness-active: 0.125rem;
   --underline-offset: 0.1875rem;
 
-  /* THE FOCUS STYLE
-     ---------------------------------------------------------------------
-     A yellow block behind the link with a black bar under it, which is
-     GOV.UK's focus state. Three lengths, all whole pixels at a 16px root
-     where the rule used to set 0.2rem, -0.1rem and 0.3rem — 3.2px, 1.6px
-     and 4.8px, the only fractional lengths left in the stylesheet.
-
-     The outline is transparent and exists for Windows High Contrast Mode,
-     which throws background and box-shadow away and paints the outline.
-
-     The offsets are both positive here; the minus sign that lifts the top
-     one belongs to the rule, not to the token, so the token stays a plain
-     length that reads the same as every other. */
+  /* The focus style: a yellow block with a black bar under it. The offsets
+     are both positive; the minus sign that lifts the top one is in the rule
+     in base.css, so these stay plain lengths. The outline is transparent and
+     exists for Windows High Contrast Mode, which discards background and
+     box-shadow and paints the outline. */
   --focus-outline-width: 0.1875rem;
   --focus-offset-top: 0.125rem;
   --focus-offset-bottom: 0.25rem;
 
-  /* STACKING ORDER
-     ---------------------------------------------------------------------
-     Every z-index on the site, named for the layer it is. Four of the five
-     are in the number gutter, where paint order is the whole mechanism: a
-     sub-section's figure is inside its section's element, so it paints over
-     its parent unless the parent is lifted a rung. See THE SECTION FIGURES
-     in typography.css for what each rung does.
+  /* Every z-index on the site, named for its layer. Four of the five are in
+     the number gutter, where paint order is the mechanism: a sub-section's
+     figure sits inside its section's element and would paint over it unless
+     the parent is lifted a rung. See the section figures in typography.css.
 
-     The skip link sits far above everything because it has to cover
-     whatever the page happens to put under it when it takes focus. */
+     The skip link is far above everything because it covers whatever the
+     page puts under it when it takes focus. */
   --z-header: 0;
   --z-subsection-number: 1;
   --z-section-number: 2;
   --z-note-number: 3;
   --z-skip-link: 1000;
 
+  /* Every rule line on the site: hr in base.css, and the notes list's year
+     and month borders in components.css. Nothing else draws a border, so
+     changing this changes every line and nothing else. The width alone also
+     sizes link underlines.
+
+     It is the gutter's grey rather than the body colour. 6.03:1 against the
+     background, double the 3:1 WCAG 2.2 1.4.11 (AA) asks of a line that
+     carries meaning — and these do: the rule under the running head is where
+     a page's content starts. */
   --hairline-width: 1px;
   --hairline: var(--hairline-width) solid var(--color-text-secondary);
 
-  /* THE TOKENS
-     ---------------------------------------------------------------------
-     Every font size, line-height and spacing value on the site is one of
-     the tokens below. Nothing else sets a size; rules only reference these.
+  /* Every font size, line-height and spacing value on the site is a token
+     below. Nothing else sets a size.
 
-     **Two steps, not a ramp.** The site used a fluid ladder of clamp()s
-     between a 390px floor and a 1024px ceiling. It is now two fixed sets of
-     values with one switch, at 600px (the @media block at the foot of this
-     file). The reason is whole pixels: a clamp whose middle term is a vw
-     lands on a fractional pixel at almost every viewport width, and a
-     fractional font size gives fractional line boxes, which puts the
-     leading a fraction out on every line down the page.
+     Two fixed sets of values with one switch at 600px, not a fluid ramp. A
+     clamp with a vw term lands on a fractional pixel at almost every viewport
+     width, and a fractional font size gives fractional line boxes, which puts
+     the leading a fraction out on every line down the page.
 
-     **Everything here is a whole number of pixels at a 16px root**, which is
-     why the values are the ones they are:
+     Everything here is a whole number of pixels at a 16px root, written in
+     rem so the page still scales for a reader who sets a larger default text
+     size:
 
        0.8125rem = 13px   1.5rem    = 24px   2.75rem  = 44px
        0.875rem  = 14px   1.625rem  = 26px   3.125rem = 50px
@@ -140,233 +108,156 @@
        1.125rem  = 18px   2rem      = 32px   4.5rem   = 72px
        1.25rem   = 20px   2.5rem    = 40px   35rem    = 560px
 
-     In rem rather than px so the whole page still scales if a reader sets a
-     larger default text size — which is the one thing px would take away.
-     At the 16px default they are whole pixels; at any other root size they
-     scale together and the rhythm holds.
+     No em, ch, lh, vw or unitless line-height in any of these values: each
+     resolves against something that moves, and each was a source of
+     fractional pixels. The exception is --letter-spacing-title, which has to
+     be an em because tracking is a fraction of the size by definition. */
 
-     No em, no ch, no lh, no vw and no unitless line-height anywhere in these
-     values. All four resolve against something that moves — the parent's
-     font size, the face's "0" advance, the element's own line box, the
-     viewport — and each one was a source of fractional pixels here. The one
-     exception is --letter-spacing-title, which has to be in em: tracking is
-     a property of the type size, so a fixed length would be wrong tracking
-     at one of the two steps. */
-
-  /* Body copy. --space-line is the same length as --line-height-body, and
-     that is the point of it: every vertical gap on the site is a whole
-     number of body lines, so blocks sit on the rhythm the writing sets.
-     --space-half-line is exactly half of it, for the two lists on the site
-     that are navigation rather than prose — the footer's and the notes
-     list's. --space-eighth-line is the gap above a bullet in a post. Both
-     are deliberately tighter than a line. */
+  /* --space-line is always the same length as --line-height-body, so every
+     vertical gap on the site is a whole number of body lines.
+     --space-half-line is exactly half of it, used by the notes list's rows. */
   --font-size-body: 1.125rem;
   --line-height-body: 1.625rem;
   --space-line: 1.625rem;
   --space-half-line: 0.8125rem;
-  /* The gap above a bullet. An eighth of a line is 3.25px at this step, which
-     is not a whole pixel, so it is rounded down to 3; at the step above it is
-     exactly 4. Ralph's call, taken on the numbers — a quarter of a pixel is
-     not visible and a fractional margin is the one thing this scale exists to
-     avoid. */
+
+  /* The gap above a bullet, and above each item in a footer list. An eighth
+     of a line is 3.25px at this step, rounded down to a whole 3; at the step
+     above it is exactly 4. */
   --space-eighth-line: 0.1875rem;
 
-  /* THE SPACE ABOVE EACH HEADING LEVEL
-     ----------------------------------------------------------------------
-     Whole multiples of the line, so a heading lands on the rhythm the
-     writing sets. These are the hierarchy: every level below the title is
-     separated from the one above it by space as much as by size, and three
-     / two / one is what says which level you are looking at.
+  /* The space above each heading level, in whole lines, so a heading lands
+     on the rhythm the writing sets. Three / two / one is what says which
+     level you are looking at.
 
-     There is no --space-above-h1. A post title's space above is the four
-     lines main > hr already carries, and a page title's is .page-title's own
-     margin; neither is a property of the level.
+     There is no --space-above-h1: a title's space above is the gap main > hr
+     carries, which is a property of the rule rather than of the level.
 
-     They do not step at 600px of their own accord — --space-line does, and
-     they are multiples of it, so a heading's space above grows with the
-     leading exactly as every other gap on the site does. */
+     They step at 600px because --space-line does. */
   --space-above-h2: calc(3 * var(--space-line));
   --space-above-h3: calc(2 * var(--space-line));
   --space-above-h4: var(--space-line);
 
-  /* Small print: the colophon, figure captions, the skip link. */
+  /* Small print: the colophon, figure captions, the skip link, and the
+     figures in the gutter. */
   --font-size-small: 0.875rem;
   --line-height-small: 1.25rem;
 
-  /* The standfirst under a post title, and an h3. Two roles, one size: the
-     line that sums a post up and the heading of a part of a section are the
-     same weight of thing on the page. The name is the older of the two. */
+  /* The standfirst under a post title, and an h3. */
   --font-size-standfirst: 1.5rem;
   --line-height-standfirst: 1.875rem;
 
-  /* A section heading — an h2, and nothing else. Added 2026-12-07 when the
-     scale was pulled up a rung: h4 went to body, h3 to standfirst, and h2
-     needed a size above standfirst that did not exist.
-
-     **It is the fifth size on the site and was Ralph's call**, because the
-     alternative was two levels sharing a size. It sits between standfirst
-     and title, near enough geometrically: the four content sizes step
-     18 → 24 → 32 → 44 on a phone and 22 → 32 → 48 → 72 on a desktop, which
-     is a ratio of about 1.33 and 1.5 at every rung.
-
-     Whole pixels, like every other value: 32/36 and 48/54. */
+  /* An h2, and nothing else. The four content sizes step 18 → 24 → 32 → 44
+     on a phone and 22 → 32 → 48 → 72 on a desktop, a ratio of about 1.33 and
+     1.5 at each rung. */
   --font-size-section: 2rem;
   --line-height-section: 2.25rem;
 
-  /* Display type: a post's title, the notes list's heading, and the masthead
-     on the pages that still carry one.
+  /* Display type: a post's title, and the notes list's and 404's heading.
 
-     The leading is *shorter than the size* above 600px — 68px on 72px type —
-     which is what display type wants and what body copy never does. Below
-     600px the two are equal, because at 44px a shorter leading starts to
-     clash a descender into the ascender below it.
+     The leading is shorter than the size above 600px — 68px on 72px — which
+     is what display type wants. Below 600px they are equal, because at 44px a
+     shorter leading clashes a descender into the ascender below it.
 
-     --title-max-width caps the measure the title sets across. It is
-     --content-width above 600px — the text column the writing already sets
-     in — so a title breaks where the body copy does rather than on a
-     narrower measure of its own. `none` below 600px, where the column is
-     the only thing setting the width anyway.
+     --title-max-width caps the measure the title sets across; `none` below
+     600px, where the column is the only thing setting the width.
 
-     --letter-spacing-title is -0.02em. It was -0.03 until 2026-12-07, which
-     closed the word spaces further than the letters: tracking is applied to
-     every gap including the ones between words, so the tighter the value the
-     more the words run together at this size. */
+     Tracking is -0.02em. Letter-spacing applies to word spaces as well as
+     letters, so a tighter value closes the words up at this size. */
   --font-size-title: 2.75rem;
   --line-height-title: 2.75rem;
   --letter-spacing-title: -0.02em;
   --title-max-width: none;
 
-  /* Typography */
   --font-family: "volksans", "volksans-fallback", helvetica, arial, sans-serif;
 
-  /* Layout */
-  /* The width of .container, padding included — so the text column is this
-     less two --page-margin.
+  /* .container's cap, padding included, so the text column is this less the
+     two page margins: exactly 700px wherever the viewport reaches the cap.
 
-     **A literal, where it used to be `calc(65 * 0.54 * var(--font-size-base))`
-     — 65 characters of Volksans spelt out as arithmetic.** That computed
-     803.088px, and a column of 702.4px: a fractional width, which puts the
-     column's own edges on fractions of a pixel. 50rem is 800px, so the column
-     is exactly 700px at every viewport wide enough to reach the cap, which is
-     2.4px narrower than before and the same measure to the eye.
-
-     The character-count derivation is not lost, only no longer the source of
-     the number: 700px at the 22px body size is 59 characters of Volksans,
-     whose "0" advance is 0.54em. */
+     A literal rather than a character count. `65ch` cannot be used, because a
+     custom property is substituted as tokens and ch resolves at the element
+     that uses it. For reference, 700px at the 22px body size is 59 characters
+     of Volksans, whose "0" advance is 0.54em. */
   --content-width: 51rem;
 
-  /* THE PAGE MARGINS, AND THE NUMBER GUTTER
-     ----------------------------------------------------------------------
-     **The left margin holds a column of figures, and is measured from them.**
-     Every heading in a week note carries its number out here — the week note
-     number beside the title, the section number beside an h2, section and
-     sub-section beside an h3 — so the margin is not an arbitrary inset any
-     more: it is one character of air, the width of "00.00", and half a
-     character before the text starts.
+  /* The page margins. The left one holds the column of figures every heading
+     in a week note hangs there, so it is measured from them: one character of
+     air, the width of "00.00", then half a character before the text starts.
 
-     **The unit is one tabular digit at the small size**, measured in the
-     browser in the real face at weight 400: 8.4063px below 600px and
-     9.6094px above. Every value below is that unit, rounded to a whole pixel.
+     The unit is one tabular digit at the small size, measured in the browser
+     in the real face at weight 400 — 8.4063px below 600px, 9.6094px above.
+     Each value is that unit rounded to a whole pixel:
 
-       below 600px   8 + 38 + 4 = 50px left,  2 chars = 17px right
-       600px and up  10 + 43 + 5 = 58px, both sides
+       below 600px   8 + 38 + 4 = 50 left,  2 characters = 17 right
+       600px and up  10 + 43 + 5 = 58, both sides
 
-     **The two steps differ in kind, not just in size.** Below 600px the
-     margins are asymmetric: a phone has no room to spare, so the gutter is
-     paid for on the left only and the right is trimmed to two characters.
-     At 600px and above they are equal, which is what keeps the text column
-     centred in the viewport while the figures still hang in the left margin.
-     Ralph's call, 2026-12-07.
+     The two steps differ in kind. Below 600px they are asymmetric, so the
+     gutter is paid for on the left only and the right is trimmed to two
+     characters; at 600px and above they are equal, which centres the column
+     while the figures still hang outside it.
 
-     **The cost, measured:** the column at 375px goes 335px to 308px — 37
-     characters a line to 34.5. At 320px it is 280 to 253, which is 28
-     characters and the narrowest the site gets. Desktop is unchanged: the
-     column is still exactly 700px, because --content-width was moved from
-     50rem to 51rem to absorb the wider padding. */
+     The column is 308px at 375px of viewport and 253px at 320px, which is
+     the narrowest the site gets. */
   --page-margin-left: 3.125rem;
   --page-margin-right: 1.0625rem;
 
   /* The slot the figures sit in: the rendered width of "00.00" at the small
-     size with tabular figures, rounded up to a whole pixel, so the widest
-     number the site can print never clips. Measured, not calculated — 37.25px
-     below 600px and 42.5625px above.
+     size with tabular figures, rounded up to a whole pixel so the widest
+     number the site can print never clips. Measured, not calculated —
+     37.25px below 600px and 42.5625px above.
 
-     The gap is half a character, which is what Ralph asked for and is tight
-     on purpose: the figures sit against the column rather than beside it. */
+     The gap is half a character, so the figures sit against the column
+     rather than beside it. */
   --heading-number-width: 2.375rem;
   --heading-number-gap: 0.25rem;
 
-  /* HOW FAR THE FIGURE DROPS TO MEET ITS HEADING'S BASELINE
-     ---------------------------------------------------------------------
-     **These are measured, and they are the one place the gutter uses a
-     number rather than a relationship.** The figure used to be a grid item
-     inside its heading, baseline-aligned by the browser, which needed no
-     value at all. It cannot be any more: a sticky element only stays put
-     while its containing block is on screen, so the figure had to move out
-     of the heading and into the section — and a block in the section's flow
-     has no way to ask where the heading's first baseline is.
+  /* How far a gutter figure drops to meet the baseline of the heading beside
+     it. The figure is a block in the section's flow, not a grid item inside
+     the heading, so it cannot ask where that baseline is.
 
-     Measured in the browser, in the real face, as the distance from a
-     block's border-box top to its first baseline:
+     Measured in Volksans in the browser, as the distance from a block's
+     border-box top to its first baseline. Each is the difference between two
+     of the face's line boxes, so another face needs all four taken again:
 
                      375px   1440px
        small size      14      17
-       h1 (title)      36      57        drop = 22      drop = 40
-       h2 (section)    28      42        drop = 14      drop = 25
-       h3 (standfirst) 23      30        drop =  9      drop = 13
-       body copy       18      23        drop =  4      drop =  6
+       h1 (title)      36      57       drop = 22      drop = 40
+       h2 (section)    28      42       drop = 14      drop = 25
+       h3 (standfirst) 23      30       drop =  9      drop = 13
+       body copy       18      23       drop =  4      drop =  6
 
-     All whole pixels, as everything here is. They are the difference between
-     the two line boxes, which is a property of the face and the two sizes —
-     so **re-measure them if --font-size-small, --font-size-title,
-     --font-size-section, --font-size-standfirst or --font-size-body ever
-     changes**, the same way --heading-number-width has to be re-measured.
-     Giving the figure the heading's own leading instead was tried first and
-     does not work: it lands 6px high on an h2 at 375 and 10px high at 1440,
-     because the two sizes put their baselines at different places inside the
-     same line.
-
-     --number-drop-body is the last of them and the only one not beside a
-     heading: it puts the footnote mark in the gutter on the first line of
-     its footnote, which is body copy. The gap is small enough there that the
-     leading trick nearly works — body leading lands the mark 1px high at 375
-     and 2px at 1440 — but "nearly" is not what the other four do, so it
-     takes a measured drop like them.
-
-     **Measured in Volksans**, the face the site ships — each is the gap
-     between two of that face's line boxes, so they are facts about this
-     font rather than arithmetic, and another face would need all four
-     taken again. Each depends on --font-size-small and --line-height-small,
-     which set the figure itself, and on the pair that sets the heading it
-     has to meet:
+     Each depends on --font-size-small and --line-height-small, which set the
+     figure, and on the pair that sets the heading it meets:
 
        --number-drop-body   --font-size-body        --line-height-body
        --number-drop-h1     --font-size-title       --line-height-title
        --number-drop-h2     --font-size-section     --line-height-section
        --number-drop-h3     --font-size-standfirst  --line-height-standfirst
 
-     Move any of those nine and re-measure the drop that depends on it. */
+     Move any of those nine and re-measure the drop that depends on it.
+
+     Giving the figure the heading's own leading instead does not work: it
+     lands 6px high on an h2 at 375 and 10px high at 1440, because the two
+     sizes put their baselines at different places inside the same line.
+
+     --number-drop-body is the only one not beside a heading — it puts the
+     footnote mark on the first line of its footnote. */
   --number-drop-body: 0.25rem;
   --number-drop-h1: 1.375rem;
   --number-drop-h2: 0.875rem;
   --number-drop-h3: 0.5625rem;
 }
 
-/* THE SECOND STEP
-   ------------------------------------------------------------------------
-   One switch, at 600px. Eight of the tokens above change here and nothing
-   else does; --letter-spacing-title and the two space tokens' relationship
-   to the line are the same on both sides.
+/* The one breakpoint, declared next to the values it changes.
 
    600px in px, not em: it is a viewport width, and the two are only equal at
    the default root size. A reader who has set larger text should not also
    move the breakpoint.
 
-   A plain min-width query rather than anything cleverer, because a media
-   query condition cannot read a custom property — var() is not resolved when
-   conditions are evaluated. The site used to compute two breakpoints in the
-   build and substitute them into the stylesheet for exactly that reason;
-   both belonged to the fitted title and went with it. */
+   A plain min-width query, because a media query condition cannot read a
+   custom property — var() is not resolved when conditions are evaluated. If a
+   breakpoint ever has to follow a token, css-bundle.js can substitute one
+   into the stylesheet at build time. */
 @media (min-width: 600px) {
   :root {
     --font-size-body: 1.375rem;
@@ -386,9 +277,9 @@
 
     --font-size-title: 4.5rem;
     --line-height-title: 4.25rem;
-    /* The text column, not a measure of its own. The title sits inside
+    /* The text column, not a measure of its own: the title sits inside
        .container, so this resolves to the column's content box — 700px at
-       1440 — and the title and the body copy break on the same width. */
+       1440 — and the title and body copy break on the same width. */
     --title-max-width: var(--content-width);
 
     --page-margin-left: 3.625rem;
@@ -399,15 +290,7 @@
 
     --arrow-gap: 0.5625rem;
 
-    /* The drops, measured again at this step. Same job as in :root: they put
-       the small figure in the gutter on the first baseline of the heading
-       beside it, and they are measured in Volksans rather than worked out,
-       because the distance from a box top to a baseline is the face's.
-
-       Each depends on --font-size-small and --line-height-small, which set
-       the figure, and on its heading's own pair — body for -body, title for
-       -h1, section for -h2, standfirst for -h3. All four change here
-       because every one of those does. */
+    /* Measured again at this step, for the same reasons as in :root. */
     --number-drop-body: 0.375rem;
     --number-drop-h1: 2.5rem;
     --number-drop-h2: 1.5625rem;

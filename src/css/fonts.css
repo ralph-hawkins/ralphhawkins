@@ -1,16 +1,5 @@
-/* Two weights, and only two. **The Bold (700) face is gone**, with its
-   @font-face here and its preload in head-common.njk. Nothing asked for it
-   any more once the notes list's h1, blockquotes and the two post-nav arrows
-   moved to 600: not one of the 62 posts uses `**bold**` in its body, so the
-   face was being downloaded on every page for three declarations.
-
-   It is the largest saving available on this site by a wide margin — fonts
-   were 91% of a text post's weight, and this is a third of them. Nothing
-   synthesises in its place: Volksans' 600 is what every bold thing on the
-   site now asks for, and it is already loaded.
-
-   If a post ever does need a third weight, `strong` will fall to the
-   browser's synthetic bold of the 600 face rather than to a missing file. */
+/* Volksans in two weights, 400 and 600. Nothing on the site uses 700; if a
+   post ever needs it, `strong` falls back to synthetic bold of the 600 face. */
 
 @font-face {
   font-family: 'Volksans';
@@ -20,9 +9,9 @@
   font-display: swap;
 }
 
-/* Arial adjusted to Volksans' metrics (96.42% width ratio, 900/-250/0
-   vertical metrics on 1000 upm) so text set in the fallback occupies the
-   same space and the swap to Volksans doesn't reflow the page. */
+/* Arial adjusted to Volksans' metrics — 96.42% width ratio, 900/-250/0
+   vertical metrics on 1000 upm — so text in the fallback occupies the same
+   space and the swap to Volksans does not reflow the page. */
 @font-face {
   font-family: 'volksans-fallback';
   src: local('Arial');
@@ -32,6 +21,9 @@
   line-gap-override: 0%;
 }
 
+/* The .woff is listed after the .woff2 so no browser fetches it. It is kept
+   because src/_11ty/font-metrics.js parses WOFF, not WOFF2, and the Open
+   Graph card measures this face. */
 @font-face {
   font-family: 'Volksans';
   src: url('/fonts/volksans/volksans-SemiBold.woff2') format('woff2'),

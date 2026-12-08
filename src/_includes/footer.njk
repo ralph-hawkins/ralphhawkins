@@ -3,7 +3,7 @@
   <hr>
   <div class="container">
   {% if isGalleryPage %}
-    {# Gallery page - show link to latest public week note (excludes preview posts) #}
+    {# The gallery has no prev/next, so it links to the latest note instead. #}
     <h2 class="label">Week notes</h2>
     {% set latestPost = collections.publicWeeknotes | reverse | first %}
     {% if latestPost %}
@@ -14,7 +14,7 @@
       </ul>
     {% endif %}
   {% else %}
-    {# Week note pages - show prev/next navigation #}
+    {# Every other page gets prev/next navigation. #}
     {% set previousPost = collections.publicWeeknotes | getPrevPost(page) %}
     {% set nextPost = collections.publicWeeknotes | getNextPost(page) %}
 

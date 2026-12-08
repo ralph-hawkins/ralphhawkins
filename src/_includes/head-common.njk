@@ -9,13 +9,10 @@
 {%- if not ogImage and tags and 'weeknotes' in tags -%}{%- set ogImage = '/images/og/' + page.fileSlug + '.png' -%}{%- endif -%}
 {%- if not ogImage and page.url == '/' -%}{%- set ogImage = '/images/og/home.png' -%}{%- endif -%}
 <meta charset="UTF-8">
-<!-- Preload fonts. Two faces, Normal and SemiBold: the Bold (700) file
-     went with the weight, see src/css/fonts.css. -->
+<!-- Preload the two faces the site uses. See src/css/fonts.css. -->
 <link rel="preload" href="/fonts/volksans/volksans-Normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/volksans/volksans-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
-{#- One icon for the whole site. Post pages carried a second, an SVG
-    data URI in the post's own seeded colour, until the blob went on
-    2026-12-07. -#}
+{#- One icon for the whole site. -#}
 <link rel="icon" type="image/png" href="/images/favicon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="{{ metaDescription }}">
@@ -48,16 +45,16 @@
 <link rel="stylesheet" href="/css/main.css">
 <title>{% if title %}{{ title }} – {% endif %}Ralph Hawkins</title>
 
-{# Structured data, defined once for every layout. Week notes describe a
-   BlogPosting; every other page describes the site as a whole. #}
+{# Structured data. Week notes describe a BlogPosting; every other page
+   describes the site as a whole. #}
 {% if tags and 'weeknotes' in tags %}
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
-  {#- dump JSON-encodes the value (quotes included) and safe skips HTML
-     autoescaping — inside a script block entities like &quot; would be
-     read as literal text, not decoded. #}
+  {#- dump JSON-encodes the value, quotes included, and safe skips HTML
+     autoescaping: inside a script block an entity such as &quot; would be
+     read as literal text rather than decoded. #}
   "headline": {{ title | dump | safe }},
   "datePublished": "{{ date | isoDate }}",
   "author": {

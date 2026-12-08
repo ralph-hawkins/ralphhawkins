@@ -5,18 +5,14 @@ description: "Illustration, stickers and book design by Ralph Hawkins, a service
 permalink: /graphic-design/
 ---
 
-{#- Visible, and the same .page-title as the notes list's and the 404's
-   heading: four lines under the rule, body size at 600 — and the thing the
-   blob centres on. It was visually hidden until 2026-12-07, which left the
-   page with nothing on screen for the disc to sit on, so it fell back to the
-   name in the running head and sat in the top corner. -#}
+{#- The same .page-title as the notes list's and the 404's heading. -#}
 <h1 class="page-title">Graphic design</h1>
 <div class="gallery">
   {% for item in collections.gallery %}
     <article class="gallery-item">
       <h2>{{ item.data.title }}</h2>
-      {#- The item's body is rendered markdown, i.e. its own <p>s — so the
-         date gets a sibling paragraph, never a wrapping one. -#}
+      {#- The item's body is rendered markdown, so it brings its own <p>s:
+         the date needs a sibling paragraph, never a wrapping one. -#}
       <div>
         <p>{{ item.date | dateFormat }}</p>
         {% if item.content %}{{ item.content | safe }}{% endif %}

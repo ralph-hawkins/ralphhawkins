@@ -1,10 +1,10 @@
-/* Import order matters: variables first so custom properties are defined,
-   then base element styles, then component/layout styles, with
-   media-queries LAST so its responsive overrides win the cascade
-   (a @media wrapper adds no specificity, so source order decides ties).
+/* Import order is load-bearing. variables.css first so the custom properties
+   exist; media-queries.css last so anything in it wins a tie, since a @media
+   wrapper adds no specificity and source order decides.
 
-   These imports are inlined at build time (src/_11ty/css-bundle.js), so the
-   site ships a single /css/main.css with this exact source order. */
+   src/_11ty/css-bundle.js inlines these at build time into a single
+   /css/main.css, and strips comments from the built file. Comments here cost
+   nothing on the wire. */
 @import 'variables.css';
 
 @import 'reset.css';

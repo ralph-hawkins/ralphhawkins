@@ -1,27 +1,18 @@
 /* The gallery on /graphic-design/.
-   ------------------------------------------------------------------------
-   Nothing here sizes type: the item titles are h2s and take the one heading
-   rule in typography.css, and the dates are body copy.
 
-   **The 40em query is gone.** Every gap below is a multiple of --space-line,
-   which already steps from 26px to 32px at 600px — so the spacing gets
-   tighter on a phone on its own, which is what that query was for. It was
-   also a second breakpoint on a site that now has exactly one. */
+   Nothing here sizes type: item titles are h2s and take the heading rule in
+   typography.css, and the dates are body copy. Every gap is a multiple of
+   --space-line, which already steps at 600px, so the spacing follows the
+   type without a query of its own. */
 
-/* No margin of its own. The gap from the page heading to the first item is
-   the item title's own three lines, from --space-above-h2, which collapses
-   up through this block and the item to meet the heading's bottom margin.
-   The notes list gets its gap the same way, from the year heading. */
+/* No margin. The gap from the page heading to the first item is the item
+   title's own --space-above-h2, which collapses up through this block. */
 .gallery {
   width: 100%;
 }
 
-/* Four lines between one item and the next — two of margin and two of
-   padding, which is how it was already written. There is no rule line
-   between items; the space is the separation.
-
-   The next item's h2 adds nothing: its three lines collapse against these
-   four and the larger wins, so items stay four lines apart. */
+/* Four lines between items — two of margin, two of padding. The next item's
+   h2 adds nothing: its three lines collapse against these four. */
 .gallery-item {
   margin-bottom: calc(2 * var(--space-line));
   padding-bottom: calc(2 * var(--space-line));

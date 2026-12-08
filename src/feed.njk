@@ -2,15 +2,13 @@
 permalink: /feed.xml
 eleventyExcludeFromCollections: true
 ---
-{#- Atom feed of the most recent week notes, full text.
+{#- Atom feed of the 20 most recent week notes, full text.
 
    Atom rather than RSS 2.0 because it distinguishes <published> from
-   <updated>, which is exactly the pair post-versions.js already derives from
-   git — so a post that gets revised resurfaces in readers that sort by
-   update, and one that doesn't, doesn't.
+   <updated>, which is the pair post-versions.js derives from git.
 
    Every value goes through `| xmlEscape | safe`: xmlEscape escapes for XML,
-   safe stops Nunjucks' HTML autoescaping doing it a second time. See
+   and safe stops Nunjucks' HTML autoescaping doing it a second time. See
    src/_11ty/filters/feed.js. -#}
 {%- set posts = collections.publicWeeknotes | reverse -%}
 {%- set entries = posts.slice(0, 20) -%}

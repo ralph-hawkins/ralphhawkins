@@ -87,14 +87,11 @@ function tidy(css) {
 
 // Values the stylesheet cannot work out for itself.
 //
-// **There are none at the moment, and the check is what is left.** There were
-// two: the poster's wing breakpoint and the width at which the masthead
-// stopped stacking, both computed in poster-grid.js from the body size,
-// because a media query condition cannot read a custom property — var() is
-// not resolved when conditions are evaluated. Both belonged to the fitted
-// title and went with it. The site's one remaining breakpoint is a literal
-// 600px, which is a round number somebody chose rather than a length derived
-// from the type, so nothing has to follow anything.
+// There are none at present. The mechanism exists for a value a media query
+// has to use but cannot read: a condition cannot resolve var(), so a
+// breakpoint derived from a token has to be computed here and substituted
+// into the stylesheet. The site's one breakpoint is a literal 600px, chosen
+// rather than derived, so nothing currently needs it.
 //
 // The guard stays. An unsubstituted token is a build error rather than
 // something a reader finds in a stylesheet: a leftover @@NAME@@ makes the
