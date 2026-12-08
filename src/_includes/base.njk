@@ -9,22 +9,26 @@
 <html lang="en">
 <head>
     {% include "head-common.njk" %}
-    {#- Two scripts, week notes only.
+    {#- auto-scroll.js, on every page.
 
-       post-nav-arrow.js positions the "next post" arrow at the end of the
-       first line of its link text, which CSS cannot measure, and only week
-       notes have that navigation.
+       It opens a page at the foot of the running head, so the reader lands on
+       what the page is about rather than on the name and intro they have just
+       come through. Not when / has redirected here — see ?from=home in
+       src/index.njk — and not on a reload or a Back, where the browser is
+       about to restore a position of its own.
 
-       auto-scroll.js opens the post at the foot of the running head, so the
-       reader lands on the writing rather than on the name and intro they have
-       just come through. Not when / has redirected here — see ?from=home in
-       src/index.njk.
+       It was week notes only until 2026-12-08. Every page is shaped like a
+       post now, so every page arrives like one: the notes list, the gallery
+       and the 404 all open on the rule with their title under it.
 
        grid.js is gone: it drew the poster's module grid on Ctrl+Alt+G and the
-       poster has no grid to draw. -#}
+       poster has no grid to draw. #}
+    <script src="/js/auto-scroll.js" defer></script>
+    {#- post-nav-arrow.js is still week notes only: it positions the "next
+       post" arrow at the end of the first line of its link text, which CSS
+       cannot measure, and only week notes have that navigation. -#}
     {%- if isWeeknote %}
     <script src="/js/post-nav-arrow.js" defer></script>
-    <script src="/js/auto-scroll.js" defer></script>
     {%- endif %}
 </head>
 <body>

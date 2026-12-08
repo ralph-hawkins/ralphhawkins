@@ -1,5 +1,11 @@
-// Open a post at the foot of the running head, so arriving on one starts at
-// the writing rather than at the name and intro you have just come through.
+// Open a page at the foot of the running head, so arriving on one starts at
+// what the page is about rather than at the name and intro you have just come
+// through.
+//
+// On every page since 2026-12-08: a week note, the notes list, the gallery and
+// the 404. They are all the same shape — running head, rule, then the title —
+// so they all arrive the same way. It was week notes only before that, which
+// made the listing pages the one place the furniture behaved differently.
 //
 // main's top edge is the running head's bottom edge: the header is a sibling
 // directly above it with nothing between, and main carries no top padding, so
@@ -14,8 +20,8 @@ document.addEventListener('DOMContentLoaded', function () {
   const cameFromHomePage = urlParams.get('from') === 'home';
 
   // Only a *fresh* arrival — a link followed, an address typed. On a reload or
-  // a Back the reader already has a position in this post and the browser is
-  // about to restore it, so scrolling them to the top of the writing is both
+  // a Back the reader already has a position on this page and the browser is
+  // about to restore it, so scrolling them to the top of the content is both
   // wrong and a fight.
   //
   // **And it was a fight that showed.** Measured on a reload 1800px into a
