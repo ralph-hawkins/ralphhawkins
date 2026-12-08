@@ -1,0 +1,97 @@
+/* THE STRUCTURE DRAWING BEHIND A WEEK NOTE
+
+   Rows of square cells in pale grey outlines, built by
+   src/_11ty/note-diagram.js: one row per section, one cell per block of
+   writing, one triangle in a cell per twelve words. It is behind the type and
+   takes no space in the layout, so it changes nothing the reader is reading.
+
+   Week notes only. The notes list, the gallery and the 404 have no sections
+   to draw. */
+
+/* The two things that put the drawing behind everything else.
+
+   The stacking context is on main, not on the article. A negative z-index
+   paints after its stacking context's own background and before everything in
+   the flow, so it has to be a context that holds the rule as well as the
+   writing: on the article, the drawing would paint over the rule — measured,
+   and the rule went pale wherever a cell's top leg crossed it. main carries
+   no background, so what shows through is <body>'s, which is the only
+   background on the site.
+
+   The article is only the box the drawing is measured from, and that is all
+   position: relative does here. It must not isolate, or the drawing goes back
+   inside it.
+
+   Both are scoped to a week note: the gallery renders five articles and the
+   404 one, and none of them has a drawing. */
+.is-weeknote main {
+  isolation: isolate;
+}
+
+.is-weeknote article {
+  position: relative;
+}
+
+/* Top edge: the rule under the running head — its top, not its bottom. Six
+   lines above the article is the rule's underside, and the first row's top
+   legs then draw a second hairline directly below the rule. Another
+   --hairline-width up puts that row's legs exactly where the rule is drawn,
+   and the rule, which is in the flow and so paints above the drawing, covers
+   them: one line rather than two.
+
+   Both values are the tokens that draw the gap and the rule, so none of the
+   three can drift apart.
+
+   Bottom edge: the article ends where the writing ends, so this is the top of
+   the colophon rule. A drawing taller than the note is cut there.
+
+   inset-inline: 0 is the viewport's width exactly, with no 100vw arithmetic —
+   100vw includes the scrollbar, and main does not clip, so the overflow would
+   show as a horizontal scrollbar. overflow: hidden then cuts a row at the
+   viewport's right edge without the page scrolling sideways.
+
+   pointer-events: none so the drawing cannot be hit: the writing over it
+   still selects normally. */
+.note-diagram {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(-1 * var(--space-below-rule) - var(--hairline-width));
+  bottom: 0;
+  overflow: hidden;
+  z-index: var(--z-diagram);
+  pointer-events: none;
+}
+
+/* The left edge of the drawing is the left edge of the text column: half of
+   whatever the viewport has over .container's cap, then the page margin. The
+   percentage is of this box, which is the viewport's width. */
+.note-diagram svg {
+  margin-left: calc(max(0px, (100% - var(--content-width)) / 2) + var(--page-margin-left));
+}
+
+/* One drawing per cell size, because 104 and 128 are both whole numbers of
+   pixels and nothing in between is: scaling one to the other would land every
+   stroke on a fraction. The switch is a token rather than a second media
+   query, so the site still declares its one breakpoint once, in
+   variables.css. */
+.note-diagram__small {
+  display: var(--diagram-small-display);
+}
+
+.note-diagram__large {
+  display: var(--diagram-large-display);
+}
+
+/* Outlines only, at the width of every other line on the site. Square joins,
+   declared rather than left to the browser's default, because the right angle
+   where a cell's two legs meet is the one join in the drawing.
+
+   A flat colour, not an opacity: the legs of a cell's triangles lie on top of
+   each other, so a translucent stroke would draw them far darker than the
+   diagonals. */
+.note-diagram path {
+  fill: none;
+  stroke: var(--diagram-stroke);
+  stroke-width: var(--hairline-width);
+  stroke-linejoin: miter;
+}

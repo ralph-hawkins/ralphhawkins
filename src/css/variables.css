@@ -22,6 +22,25 @@
   --color-focus: #ffdd00;
   --color-background: #EBEDF0;
 
+  /* The structure drawing behind a week note — see src/css/diagram.css.
+
+     The stroke is --color-text-secondary at a quarter strength over
+     --color-background, worked out once and written flat: a colour function
+     in a custom property that a browser does not understand fails late, and
+     stroke would fall back to black. Flat rather than translucent for a
+     second reason as well, in diagram.css.
+
+     1.43:1 against the background, so it is a mark and never carries meaning
+     on its own — the drawing is aria-hidden and says nothing the colophon
+     does not. Body text over it still measures 11.64:1.
+
+     The two display values are the switch between the drawing's two sizes.
+     They are tokens rather than a second media query so the site still
+     declares its one breakpoint once, below. */
+  --diagram-stroke: #c4c8cc;
+  --diagram-small-display: block;
+  --diagram-large-display: none;
+
   /* Motion. --duration-small is for something the reader is pointing at;
      --duration-large for the page changing underneath them, which is the
      view transition's root cross-fade. --easing-standard leaves at once and
@@ -71,7 +90,10 @@
      the parent is lifted a rung. See the section figures in typography.css.
 
      The skip link is far above everything because it covers whatever the
-     page puts under it when it takes focus. */
+     page puts under it when it takes focus. The structure drawing is the
+     only thing below the page, and needs a stacking context of its own to
+     land there — see .is-weeknote article in diagram.css. */
+  --z-diagram: -1;
   --z-header: 0;
   --z-subsection-number: 1;
   --z-section-number: 2;
@@ -115,7 +137,12 @@
 
   /* --space-line is always the same length as --line-height-body, so every
      vertical gap on the site is a whole number of body lines.
-     --space-half-line is exactly half of it, used by the notes list's rows. */
+     --space-half-line is exactly half of it, used by the notes list's rows.
+
+     MUST MATCH CELL in src/_11ty/note-diagram.js. A cell of the structure
+     drawing is four of these — 104px here and 128px at the step below — and
+     the build draws that geometry in whole pixels, so it cannot read the
+     value from here. There is a matching note beside it. */
   --font-size-body: 1.125rem;
   --line-height-body: 1.625rem;
   --space-line: 1.625rem;
@@ -137,6 +164,11 @@
   --space-above-h2: calc(3 * var(--space-line));
   --space-above-h3: calc(2 * var(--space-line));
   --space-above-h4: var(--space-line);
+
+  /* The gap below the rule under the running head, on every page. A token
+     because the structure drawing starts at that rule and so has to offset
+     itself by exactly this; two literal sixes could drift apart. */
+  --space-below-rule: calc(6 * var(--space-line));
 
   /* Small print: the colophon, figure captions, the skip link, and the
      figures in the gutter. */
@@ -289,6 +321,10 @@
     --heading-number-gap: 0.3125rem;
 
     --arrow-gap: 0.5625rem;
+
+    /* The large drawing from here up; see --diagram-stroke in :root. */
+    --diagram-small-display: none;
+    --diagram-large-display: block;
 
     /* Measured again at this step, for the same reasons as in :root. */
     --number-drop-body: 0.375rem;

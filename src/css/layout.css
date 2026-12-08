@@ -68,7 +68,8 @@ main {
      sticky gutter figures.
 
      No top padding: the rule below is main's first child and carries the gap
-     under it. The bottom padding is the gap from the last thing on the page
+     under it. On a week note it also takes isolation: isolate, so the
+     structure drawing can paint behind the rule — see src/css/diagram.css. The bottom padding is the gap from the last thing on the page
      to the footer's rule, and is here rather than on the colophon because
      every page wants it. */
   min-height: 100vh;
@@ -85,9 +86,11 @@ main {
 
    Six lines below it to whatever the page opens on — the post date on a week
    note, the page title elsewhere. .page-title declares no margin of its own,
-   so this one value sets the gap on every page. */
+   so this one value sets the gap on every page. It is a token because the
+   structure drawing starts at this rule and offsets itself by the same six
+   lines. */
 main > hr {
-  margin: 0 0 calc(6 * var(--space-line));
+  margin: 0 0 var(--space-below-rule);
 }
 
 .figure {

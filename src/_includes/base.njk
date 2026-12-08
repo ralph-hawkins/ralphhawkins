@@ -64,13 +64,22 @@
     <hr>
     {%- if isWeeknote %}
     {#- The article wraps the poster as well as the body copy, so the h1 stays
-       inside the article it titles. -#}
+       inside the article it titles. It ends where the writing ends: the
+       colophon follows it rather than sitting inside, which is both the
+       better reading of the markup and what gives the structure drawing a
+       bottom edge — see src/css/diagram.css. -#}
     <article>
+      {#- The structure drawing: rows of cells made from this note's own
+         sections and blocks, behind the type and taking no space in the
+         layout. Built by src/_11ty/note-diagram.js from the rendered body,
+         which is why it is read off content rather than the Markdown. -#}
+      {{ content | noteDiagram | safe }}
       <div class="container">
         {% include "post-poster.njk" %}
         {{ content | safe }}
       </div>
     </article>
+    {% include "post-colophon.njk" %}
     {%- else %}
     <div class="container">
       {{ content | safe }}

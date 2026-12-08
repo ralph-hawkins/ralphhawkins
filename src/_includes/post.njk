@@ -2,49 +2,12 @@
 layout: base
 ---
 
-{#- The title and standfirst are set by post-poster.njk, which base.njk
-   renders above this. <article> is opened there too, so it wraps the poster
-   as well as this. This file is the body copy and the colophon. -#}
-  {% set postVersion = page.inputPath | postVersion %}
-  {% set postNumber = collections.publicWeeknotes | getPostNumber(page) %}
+{#- The body copy and nothing else. base.njk renders post-poster.njk above
+   this for the title and standfirst, and post-colophon.njk below it.
+
+   Keep the class name: excerpt.js matches the literal string
+   `<div class="post-content">` to find where the writing starts, so renaming
+   it silently degrades every generated meta description. -#}
   <div class="post-content">
     {{ content | safe }}
   </div>
-  <hr class="colophon-rule">
-  {% if postVersion %}
-    <div class="post-colophon">
-      <h2 class="label">Colophon</h2>
-      <dl class="colophon-list">
-      {#- "Week note | 53.05" is the 53rd note, revised five times since it
-         was published.
-
-         A preview draft is not in publicWeeknotes, so getPostNumber returns
-         null and the row falls back to a bare version. The draft marker is on
-         both branches, not only the fallback: the branches part on the current
-         front matter while postVersion.draft reads git history, so a post
-         whose preview flag has been removed but not yet committed is numbered
-         and still a draft. -#}
-      {% if postNumber %}
-      <dt>Week note</dt>
-      <dd>{{ postNumber }}.{{ postVersion.iteration }}{% if postVersion.draft %} (draft){% endif %}</dd>
-      {% else %}
-      <dt>Version</dt>
-      <dd>{{ postVersion.version }}{% if postVersion.draft %} (draft){% endif %}</dd>
-      {% endif %}
-      {% if postVersion.published %}
-        <dt>Published</dt>
-        <dd><time datetime="{{ postVersion.published | isoDate }}">{{ postVersion.published | dateTimeFormat }}</time></dd>
-      {% endif %}
-      {% if postVersion.updated %}
-        <dt>Last updated</dt>
-        <dd><time datetime="{{ postVersion.updated | isoDate }}">{{ postVersion.updated | dateTimeFormat }}</time></dd>
-      {% endif %}
-      {#- Substituted after the build by src/_11ty/page-weight.js, which can
-         only weigh this document once it has been written. -#}
-      <dt>Weight</dt>
-      <dd>@@PAGE_WEIGHT_KB@@ kB</dd>
-      <dt>Words</dt>
-      <dd>{{ content | wordCount }}</dd>
-      </dl>
-    </div>
-  {% endif %}

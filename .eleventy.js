@@ -21,6 +21,11 @@ module.exports = function(eleventyConfig) {
   // Words in a post body, for the colophon.
   eleventyConfig.addFilter("wordCount", require("./src/_11ty/filters/excerpt.js").wordCount);
 
+  // The structure drawing behind a week note: two inline SVGs built from the
+  // post's own sections and blocks. Takes the rendered body, because the
+  // Markdown cannot say which blocks are figures — see note-diagram.js.
+  eleventyConfig.addFilter("noteDiagram", require("./src/_11ty/note-diagram.js").noteDiagram);
+
   // Atom feed (src/feed.njk): resolve a post's relative URLs against the site
   // so they still work in a reader, and escape values for XML.
   const feedFilters = require("./src/_11ty/filters/feed.js");
