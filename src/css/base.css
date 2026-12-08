@@ -89,15 +89,29 @@ a {
   transition: text-decoration-thickness var(--duration-small) var(--easing-standard);
 }
 
-/* Focus applies everywhere; hover is held back to devices that have one, so
-   a tap on a phone does not leave a link looking permanently hovered. */
-a:focus-visible {
-  text-decoration-thickness: var(--underline-thickness-active);
-}
+/* Hover is held back to devices that have one, so a tap on a phone does not
+   leave a link looking permanently hovered. Focus is not held back: it
+   applies everywhere, and all of its treatment is the one rule below.
 
+   An `a:focus-visible { text-decoration-thickness }` rule sat here too,
+   until 2026-12-08. It never did anything: the focus rule below sets
+   `text-decoration: none`, and that shorthand resets thickness along with
+   the line, so a focused link computed `auto` rather than the 2px this
+   asked for. Measured before removing it. */
 @media (hover: hover) {
   a:hover {
     text-decoration-thickness: var(--underline-thickness-active);
+    background-color: var(--color-focus);
+  }
+
+  /* A visited link goes back to the unvisited colour while the pointer is
+     on it, so hovering says "this is the link you are about to follow"
+     rather than "this is one you have read".
+
+     It beats a:visited on specificity — two pseudo-classes against one —
+     so it works wherever it sits in the file. */
+  a:visited:hover {
+    color: var(--color-link);
   }
 }
 
@@ -116,23 +130,28 @@ a:focus-visible {
   }
 }
 
-a:hover {
-  background-color: var(--color-focus);
-}
-
 a:visited {
   color: var(--color-link-visited);
 }
 
-a:visited:hover {
-  color: var(--color-link);
-}
+/* THE FOCUS STYLE, and all of it is here — there is no second
+   a:focus-visible rule to keep in step.
 
+   The yellow block and the black bar under it, which is GOV.UK's focus
+   state. The minus sign on the top offset lives here rather than in the
+   token, so --focus-offset-top reads as a plain length like every other.
+
+   The transparent outline is for Windows High Contrast Mode, which throws
+   background and box-shadow away and paints the outline instead.
+
+   `text-decoration: none` takes the underline off: the black bar is drawn
+   where the underline would be, so keeping both would draw two lines. */
 a:focus-visible {
-  outline: 0.2rem solid transparent;
+  outline: var(--focus-outline-width) solid transparent;
   color: var(--color-text);
   background-color: var(--color-focus);
-  box-shadow: 0 -0.1rem var(--color-focus), 0 0.3rem var(--color-text);
+  box-shadow: 0 calc(-1 * var(--focus-offset-top)) var(--color-focus),
+              0 var(--focus-offset-bottom) var(--color-text);
   text-decoration: none;
 }
 

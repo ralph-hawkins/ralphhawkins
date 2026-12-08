@@ -134,7 +134,7 @@ footer > .container:last-child > :last-child {
   text-align: right;
   color: var(--color-link);
   font-weight: 600;
-  content: "←";
+  content: "\2190";
   transition: transform var(--duration-small) var(--easing-standard);
 }
 
@@ -144,10 +144,10 @@ footer > .container:last-child > :last-child {
 .post-nav-next::after {
   position: absolute;
   top: 0;
-  left: calc(var(--arrow-x, 100%) + 0.4em);
+  left: calc(var(--arrow-x, 100%) + var(--arrow-gap));
   color: var(--color-link);
   font-weight: 600;
-  content: "→";
+  content: "\2192";
   transition: transform var(--duration-small) var(--easing-standard);
 }
 
@@ -337,7 +337,6 @@ sup.footnote-ref {
   line-height: var(--line-height-small);
   color: var(--color-text-secondary);
   font-variant-numeric: tabular-nums;
-  font-feature-settings: "tnum";
 }
 
 .footnote-item p {
@@ -367,7 +366,7 @@ sup.footnote-ref {
   color: white;
   padding: var(--space-half-line);
   text-decoration: none;
-  z-index: 1000;
+  z-index: var(--z-skip-link);
   font-size: var(--font-size-small);
   line-height: var(--line-height-small);
 }

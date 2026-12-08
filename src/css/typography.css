@@ -233,7 +233,7 @@ h4, h5, h6 {
    the viewport; the digits do not, and background-clip keeps the background
    on the digits' line.
 
-   **z-index 3 keeps it above both section figures**, which are later in the
+   **--z-note-number keeps it above both section figures**, which are later in the
    document and would otherwise paint their backgrounds over it as they
    scroll up past its line.
 
@@ -242,7 +242,7 @@ h4, h5, h6 {
 .note-number {
   position: sticky;
   top: calc(var(--number-drop-h2) - var(--number-drop-h1));
-  z-index: 3;
+  z-index: var(--z-note-number);
   width: var(--heading-number-width);
   margin-left: calc(-1 * (var(--heading-number-width) + var(--heading-number-gap)));
   padding-top: var(--number-drop-h1);
@@ -254,14 +254,22 @@ h4, h5, h6 {
   font-weight: 400;
   color: var(--color-text-secondary);
   font-variant-numeric: tabular-nums;
-  font-feature-settings: "tnum";
   white-space: nowrap;
 }
 
 /* The `/ ""` is the empty alternative text: the digits are drawn but not
    announced. The week note number is real text in the colophon's Week note
-   row, which is where a screen reader meets it. */
+   row, which is where a screen reader meets it.
+
+   **Declared twice, and the first one is the fallback.** A browser that does
+   not understand the `/ ""` syntax throws the whole declaration away — not
+   just the alt text — and the figure disappears. Writing the plain form
+   first means such a browser keeps the number and only loses the silencing,
+   which is the right way round: a number a screen reader reads out is a
+   small annoyance, a gutter with nothing in it is the design gone. Every
+   `content` on the site that carries alt text is written this way. */
 .note-number::before {
+  content: attr(data-number);
   content: attr(data-number) / "";
 }
 
@@ -298,7 +306,6 @@ h4, h5, h6 {
   font-weight: 400;
   color: var(--color-text-secondary);
   font-variant-numeric: tabular-nums;
-  font-feature-settings: "tnum";
 }
 
 /* THE SECTION FIGURES
@@ -342,7 +349,6 @@ h4, h5, h6 {
      against. */
   color: var(--color-text-secondary);
   font-variant-numeric: tabular-nums;
-  font-feature-settings: "tnum";
   /* The title sets -0.02em and a pseudo-element would inherit it, which would
      make the figures narrower than the slot they were measured for and take
      them off the shared left edge. */
@@ -357,9 +363,10 @@ h4, h5, h6 {
    background over the sub-section's digits — the section paints above its
    child. Shrunk to its own two digits it covers only them. */
 .post-content .note-section::before {
+  content: counter(section, decimal-leading-zero);
   content: counter(section, decimal-leading-zero) / "";
   width: fit-content;
-  z-index: 2;
+  z-index: var(--z-section-number);
 }
 
 /* **The sub-section shows only its own part, and parks on its section's
@@ -369,10 +376,11 @@ h4, h5, h6 {
    ".01" right-aligned abut with nothing between them. Scrolling into a
    sub-section assembles the number rather than starting a second row. */
 .post-content .note-subsection::before {
+  content: "." counter(subsection, decimal-leading-zero);
   content: "." counter(subsection, decimal-leading-zero) / "";
   width: var(--heading-number-width);
   text-align: right;
-  z-index: 1;
+  z-index: var(--z-subsection-number);
 }
 
 /* THE LABEL
@@ -556,7 +564,6 @@ p:has(+ ul), p:has(+ ol) {
 }
 
 .post-list .date {
-  font-feature-settings: "tnum";
   font-variant-numeric: tabular-nums;
 }
 

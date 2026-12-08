@@ -76,7 +76,7 @@
    rule under it went grey. */
 header {
   position: relative;
-  z-index: 0;
+  z-index: var(--z-header);
 }
 
 header > .container {
@@ -152,7 +152,6 @@ main > hr {
   max-width: 100%;
   height: auto;
   display: block;
-  border-radius: 0.75rem;
 }
 
 .figure-caption {

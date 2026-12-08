@@ -2,7 +2,6 @@
   /* Colors */
   --color-text: #0b0c0c;
   --color-link: #0b0c0c;
-  --color-link-hover: #003078;
   /* GOV.UK's secondary text colour, #505a5f, scaled 0.70 on every channel:
      same hue, darker. **It is dark for a measured reason — do not lighten it
      back towards the GOV.UK value.** Swept over all 360 hues at the disc's
@@ -68,12 +67,53 @@
      the arrow stays obviously the same mark. */
   --arrow-shift: 0.25rem;
 
+  /* The gap between the end of a post-nav link's first line and the arrow
+     after it. It was 0.4em of the body size, which is 7.2px at this step
+     and 8.8px at the next — so this is the nearest whole pixel to each,
+     and the arrow sits within a quarter of a pixel of where it did. An em
+     here tracked the type the way --letter-spacing-title has to; a gap
+     does not, so it comes off the em like every other length. */
+  --arrow-gap: 0.4375rem;
+
   /* Link underlines. 1px normally and 2px while the reader is on the link,
      3px clear of the baseline in both cases, so the thickening does not move
      the line. Whole pixels at a 16px root. */
   --underline-thickness: 0.0625rem;
   --underline-thickness-active: 0.125rem;
   --underline-offset: 0.1875rem;
+
+  /* THE FOCUS STYLE
+     ---------------------------------------------------------------------
+     A yellow block behind the link with a black bar under it, which is
+     GOV.UK's focus state. Three lengths, all whole pixels at a 16px root
+     where the rule used to set 0.2rem, -0.1rem and 0.3rem — 3.2px, 1.6px
+     and 4.8px, the only fractional lengths left in the stylesheet.
+
+     The outline is transparent and exists for Windows High Contrast Mode,
+     which throws background and box-shadow away and paints the outline.
+
+     The offsets are both positive here; the minus sign that lifts the top
+     one belongs to the rule, not to the token, so the token stays a plain
+     length that reads the same as every other. */
+  --focus-outline-width: 0.1875rem;
+  --focus-offset-top: 0.125rem;
+  --focus-offset-bottom: 0.25rem;
+
+  /* STACKING ORDER
+     ---------------------------------------------------------------------
+     Every z-index on the site, named for the layer it is. Four of the five
+     are in the number gutter, where paint order is the whole mechanism: a
+     sub-section's figure is inside its section's element, so it paints over
+     its parent unless the parent is lifted a rung. See THE SECTION FIGURES
+     in typography.css for what each rung does.
+
+     The skip link sits far above everything because it has to cover
+     whatever the page happens to put under it when it takes focus. */
+  --z-header: 0;
+  --z-subsection-number: 1;
+  --z-section-number: 2;
+  --z-note-number: 3;
+  --z-skip-link: 1000;
 
   --hairline-width: 1px;
   --hairline: var(--hairline-width) solid var(--color-text-secondary);
@@ -291,7 +331,21 @@
      its footnote, which is body copy. The gap is small enough there that the
      leading trick nearly works — body leading lands the mark 1px high at 375
      and 2px at 1440 — but "nearly" is not what the other four do, so it
-     takes a measured drop like them. */
+     takes a measured drop like them.
+
+     **Measured in Volksans**, the face the site ships — each is the gap
+     between two of that face's line boxes, so they are facts about this
+     font rather than arithmetic, and another face would need all four
+     taken again. Each depends on --font-size-small and --line-height-small,
+     which set the figure itself, and on the pair that sets the heading it
+     has to meet:
+
+       --number-drop-body   --font-size-body        --line-height-body
+       --number-drop-h1     --font-size-title       --line-height-title
+       --number-drop-h2     --font-size-section     --line-height-section
+       --number-drop-h3     --font-size-standfirst  --line-height-standfirst
+
+     Move any of those nine and re-measure the drop that depends on it. */
   --number-drop-body: 0.25rem;
   --number-drop-h1: 1.375rem;
   --number-drop-h2: 0.875rem;
@@ -343,6 +397,17 @@
     --heading-number-width: 2.6875rem;
     --heading-number-gap: 0.3125rem;
 
+    --arrow-gap: 0.5625rem;
+
+    /* The drops, measured again at this step. Same job as in :root: they put
+       the small figure in the gutter on the first baseline of the heading
+       beside it, and they are measured in Volksans rather than worked out,
+       because the distance from a box top to a baseline is the face's.
+
+       Each depends on --font-size-small and --line-height-small, which set
+       the figure, and on its heading's own pair — body for -body, title for
+       -h1, section for -h2, standfirst for -h3. All four change here
+       because every one of those does. */
     --number-drop-body: 0.375rem;
     --number-drop-h1: 2.5rem;
     --number-drop-h2: 1.5625rem;
