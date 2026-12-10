@@ -175,6 +175,20 @@
      itself by exactly this; two literal sixes could drift apart. */
   --space-below-rule: calc(6 * var(--space-line));
 
+  /* How far down the page the running head reaches, and so where the reader
+     lands: auto-scroll.js puts main's top edge at the top of the viewport,
+     and main's top edge is this far down.
+
+     MEASURED, not derived. The header is as tall as its own words, and the
+     intro wraps to more lines on a phone than on a desktop, so this is the
+     one length here that a change to the writing can invalidate. Re-measure
+     main's top if the running head's text changes.
+
+     The structure drawing holds still until this point and drifts from there,
+     so that the drift begins exactly where the arrival ends rather than at
+     some number of pixels after it. See THE DRIFT in diagram.css. */
+  --arrival-scroll: 260px;
+
   /* Small print: the colophon, figure captions, the skip link, and the
      figures in the gutter. */
   --font-size-small: 0.875rem;
@@ -346,6 +360,10 @@
     --heading-number-gap: 0.3125rem;
 
     --arrow-gap: 0.5625rem;
+
+    /* The running head is shorter here: the intro wraps to fewer lines than
+       it does on a phone. Measured, like the value in :root. */
+    --arrival-scroll: 256px;
 
     /* The large drawing from here up; see --diagram-stroke in :root. */
     --diagram-small-display: none;

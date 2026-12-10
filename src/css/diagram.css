@@ -131,14 +131,30 @@
   height: 100%;
 }
 
-/* Nothing moves for the first 300px of scroll. The rule under the running
-   head sits 256px down the page on a desktop and 260px on a phone, so by
-   300px it is off screen and no reader can see whether the drawing still
-   lines up with it. The drawing's top legs land exactly on that rule and the
-   two read as one line; drifting from the first pixel would pull them apart
-   in front of the reader, which is the one thing this drawing must not do.
-   The arrival glide ends at 256px, so the whole arrival happens inside the
-   still part.
+/* Nothing moves until the reader has scrolled to where the page opens, and
+   the drift starts from exactly there.
+
+   --arrival-scroll is where auto-scroll.js lands: main's top edge at the top
+   of the viewport, which is the rule under the running head. So the drift
+   begins where the arrival ends, rather than at some number of pixels after
+   it. It was a flat 300px until 2026-12-10 — a guess at the same height with
+   margin on it, which started the drift at a point the reader had no reason
+   to notice and read as a stutter.
+
+   A view timeline on the wrapper would express this with no measured length
+   at all, since its exit range starts when its own top edge reaches the top
+   of the viewport. It was built that way first and does not work: Chrome
+   puts the exit range far later in the timeline than the subject's top edge,
+   so the animation sat at negative progress for the whole page and then
+   snapped to its end value. Measured, not assumed. If that is ever fixed,
+   the view timeline is the better expression, because --arrival-scroll is
+   the one length on the site that a change to the running head's words can
+   invalidate.
+
+   The drawing's top legs land on the rule and the two read as one line. They
+   part as soon as the drift starts, and that cannot be seen: at any scroll
+   past the start the rule is off the top of the screen and the legs, moving
+   at 30% of the page's speed, are above it and so off screen too.
 
    Behind @supports, so a browser without scroll-driven animations shows the
    static drawing exactly as before rather than nothing. Same fail-safe shape
@@ -156,7 +172,7 @@
          the timeline never advances, because the wrapper never scrolls —
          the animation attaches, reports itself running, and moves nothing. */
       animation-timeline: scroll(root);
-      animation-range: 300px 100%;
+      animation-range: var(--arrival-scroll) 100%;
     }
   }
 }
