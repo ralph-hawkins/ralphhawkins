@@ -213,13 +213,18 @@ h4, h5, h6 {
    the rule would not be main > hr's alone.
 
    tabular-nums because Volksans' default figures are proportional, so
-   without it the date would not line up under the number. */
+   without it the date would not line up under the number.
+
+   The small size in a body line box, where the gutter figures beside it take
+   the small leading as well. The date is the one of them that is in the flow,
+   so its height has to be a whole body line or everything under it — the
+   title included — sits off the grid. Nothing about how it looks changes. */
 .note-date {
   margin-top: 0;
   margin-bottom: var(--space-line);
   margin-left: calc(-1 * (var(--heading-number-width) + var(--heading-number-gap)));
   font-size: var(--font-size-small);
-  line-height: var(--line-height-small);
+  line-height: var(--line-height-body);
   font-weight: 400;
   color: var(--color-text-secondary);
   font-variant-numeric: tabular-nums;
@@ -368,31 +373,52 @@ li {
   margin-bottom: var(--space-half-line);
 }
 
-/* Bullets in a post: an eighth of a line above every item, including the
-   first, where the site's other lists put half a line below every item.
+/* Bullets in a post sit straight on the body's rhythm, with nothing between
+   them, where the site's other lists put half a line below every item.
 
-   Above rather than below is what gets the first one: the gap is a property
-   of the item, so every item has it, where a margin below hands the last item
-   a gap it does not want and the first item nothing. The first item's margin
-   collapses up through the list's top edge and meets the introducing
-   paragraph's zero, set by the p:has rule below.
+   They carried an eighth of a line above each item until the baseline grid.
+   An eighth is not a whole line, and the gap is above every item, so a list
+   pushed itself and everything after it that much further off the grid with
+   each bullet. Nothing else in the writing could do that.
 
-   Once per item, not once per line: a bullet that wraps keeps body leading
-   inside itself, so a three-line bullet reads as one thing.
+   One declaration to put it back, if a list ever reads as too solid:
+   margin-top: var(--space-eighth-line). The footer's lists and the notes
+   list keep theirs — neither is in the writing, and the footer's gap is what
+   holds its links apart as tap targets.
 
    The bottom margin comes off, so the gap to the next paragraph is the list's
    own full line rather than that plus half of one. */
 .post-content li {
-  margin-top: var(--space-eighth-line);
   margin-bottom: 0;
 }
 
 /* A rule inside a post body. Two lines either side, so it reads as a break
    between sections rather than another paragraph gap; the margin above
    collapses with the preceding paragraph's line, so the gap is two and not
-   three. */
+   three.
+
+   The rule's own width comes off the space above it, so the four lines plus
+   the rule are four lines exactly and the writing after it stays on the grid.
+
+   Above rather than below, which is not the same and was measured both ways.
+   Adjacent margins collapse to the larger, so a shortened margin below is
+   thrown away whenever what follows carries more: of the 21 rules in the
+   writing, 16 are followed by a paragraph, which has no top margin, but four
+   open a new section carrying three lines and one opens the footnotes
+   carrying two. Those five would push everything under them a pixel off the
+   grid. The margin above only ever meets a paragraph's single line, which is
+   smaller, so the short value always wins there.
+
+   That leaves the rule's own pixel in the row above its line rather than on
+   it, and the structure drawing draws a leg on that line — a pale hairline
+   directly under a dark rule, which is the one thing the drawing must not
+   do. The rule is painted a pixel down to sit on the line and cover it.
+   relative moves the paint and not the box, so the grid is untouched. */
 .post-content hr {
-  margin: calc(2 * var(--space-line)) 0;
+  margin: calc(2 * var(--space-line) - var(--hairline-width)) 0
+          calc(2 * var(--space-line));
+  position: relative;
+  top: var(--hairline-width);
 }
 
 /* A paragraph that introduces a list belongs to it: no gap between them. */

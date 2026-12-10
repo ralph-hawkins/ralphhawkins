@@ -88,9 +88,14 @@ main {
    note, the page title elsewhere. .page-title declares no margin of its own,
    so this one value sets the gap on every page. It is a token because the
    structure drawing starts at this rule and offsets itself by the same six
-   lines. */
+   lines.
+
+   The rule's own width comes off the margin, so the six lines are measured
+   from the top of the rule rather than from under it and the content below
+   starts on the baseline grid. Without that every page would be a pixel off
+   it for ever. */
 main > hr {
-  margin: 0 0 var(--space-below-rule);
+  margin: 0 0 calc(var(--space-below-rule) - var(--hairline-width));
 }
 
 .figure {
@@ -104,8 +109,11 @@ main > hr {
   display: block;
 }
 
+/* A body line and no gap, so a captioned figure is still a whole number of
+   lines and the caption sits on the picture it names, the way a label sits on
+   what it labels. Nothing on the site carries one today. */
 .figure-caption {
   font-size: var(--font-size-small);
-  line-height: var(--line-height-small);
-  margin-top: var(--space-half-line);
+  line-height: var(--line-height-body);
+  margin-top: 0;
 }

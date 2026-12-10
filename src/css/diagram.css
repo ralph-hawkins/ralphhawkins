@@ -32,15 +32,15 @@
   position: relative;
 }
 
-/* Top edge: the rule under the running head — its top, not its bottom. Six
-   lines above the article is the rule's underside, and the first row's top
-   legs then draw a second hairline directly below the rule. Another
-   --hairline-width up puts that row's legs exactly where the rule is drawn,
-   and the rule, which is in the flow and so paints above the drawing, covers
-   them: one line rather than two.
+/* Top edge: the rule under the running head — its top, not its bottom, so
+   the first row's top legs land exactly where the rule is drawn. The rule is
+   in the flow and so paints above the drawing and covers them, which is what
+   makes the two read as one line rather than as a line with a second
+   hairline under it.
 
-   Both values are the tokens that draw the gap and the rule, so none of the
-   three can drift apart.
+   It is the same six lines the rule's own margin uses, because layout.css
+   measures that margin from the rule's top as well. One token, so the
+   drawing and the writing cannot drift apart.
 
    Bottom edge: the article ends where the writing ends, so this is the top of
    the colophon rule. A drawing taller than the note is cut there.
@@ -55,7 +55,7 @@
 .note-diagram {
   position: absolute;
   inset-inline: 0;
-  top: calc(-1 * var(--space-below-rule) - var(--hairline-width));
+  top: calc(-1 * var(--space-below-rule));
   bottom: 0;
   overflow: hidden;
   z-index: var(--z-diagram);

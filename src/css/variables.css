@@ -124,11 +124,11 @@
      rem so the page still scales for a reader who sets a larger default text
      size:
 
-       0.8125rem = 13px   1.5rem    = 24px   2.75rem  = 44px
-       0.875rem  = 14px   1.625rem  = 26px   3.125rem = 50px
-       1rem      = 16px   1.875rem  = 30px   4.25rem  = 68px
-       1.125rem  = 18px   2rem      = 32px   4.5rem   = 72px
-       1.25rem   = 20px   2.5rem    = 40px   35rem    = 560px
+       0.8125rem = 13px   1.625rem  = 26px   3.25rem  = 52px
+       0.875rem  = 14px   2rem      = 32px   4rem     = 64px
+       1rem      = 16px   2.4375rem = 39px   4.375rem = 70px
+       1.125rem  = 18px   2.75rem   = 44px
+       1.25rem   = 20px   3rem      = 48px
 
      No em, ch, lh, vw or unitless line-height in any of these values: each
      resolves against something that moves, and each was a source of
@@ -165,8 +165,13 @@
   --space-above-h3: calc(2 * var(--space-line));
   --space-above-h4: var(--space-line);
 
-  /* The gap below the rule under the running head, on every page. A token
-     because the structure drawing starts at that rule and so has to offset
+  /* Six lines from the top of the rule under the running head to the content
+     below it, on every page — not six lines of gap. The rule is drawn in the
+     first of those six pixels, and layout.css takes the rule's own width back
+     off the margin so the content below starts on the grid rather than a
+     pixel past it. A rule on a baseline grid is counted that way.
+
+     A token because the structure drawing starts at that rule and offsets
      itself by exactly this; two literal sixes could drift apart. */
   --space-below-rule: calc(6 * var(--space-line));
 
@@ -175,21 +180,41 @@
   --font-size-small: 0.875rem;
   --line-height-small: 1.25rem;
 
-  /* The standfirst under a post title, and an h3. */
+  /* The standfirst under a post title, and an h3.
+
+     One body line, so the block is a whole number of lines and the writing
+     under it stays on the baseline grid. That is set solid at the step above
+     and all but solid here, which this size carries: measured across every
+     standfirst and h3 on the site, the closest one line's ink comes to the
+     next is 5px here and 4px above, against the 3px the title sets at. */
   --font-size-standfirst: 1.5rem;
-  --line-height-standfirst: 1.875rem;
+  --line-height-standfirst: 1.625rem;
 
   /* An h2, and nothing else. The four content sizes step 18 → 24 → 32 → 44
-     on a phone and 22 → 32 → 48 → 72 on a desktop, a ratio of about 1.33 and
-     1.5 at each rung. */
+     on a phone and 22 → 32 → 48 → 70 on a desktop, a ratio of about 1.33 and
+     1.45 at each rung.
+
+     Three half lines here, two whole lines at the step above. A whole line is
+     shorter than the type at either step, so a heading cannot take one; two
+     is 52px here, which is body leading at heading size and reads as three
+     loose lines rather than one heading. Half a line is 13px and a whole
+     pixel, so the grid subdivides and 39px is available. */
   --font-size-section: 2rem;
-  --line-height-section: 2.25rem;
+  --line-height-section: 2.4375rem;
 
   /* Display type: a post's title, and the notes list's and 404's heading.
 
-     The leading is shorter than the size above 600px — 68px on 72px — which
-     is what display type wants. Below 600px they are equal, because at 44px a
-     shorter leading clashes a descender into the ascender below it.
+     Two body lines at both steps, which is the only leading a baseline grid
+     allows the title. Above 600px that is shorter than the size, 64px on 70,
+     which is what display type wants; below it is longer, 52px on 44, where
+     one line is far shorter than the type.
+
+     70px rather than 72 above 600px, and that is the grid's one cost to the
+     type. 72px does not fit a 64px line: rendering all 62 titles and
+     measuring, column by column, how close one line's ink comes to the next,
+     "People's thoughts and feelings" came out at -1px — a descender touching
+     the cap below it. At 70px the tightest is 2px, against 3px before this.
+     Re-run that check before moving either value.
 
      --title-max-width caps the measure the title sets across; `none` below
      600px, where the column is the only thing setting the width.
@@ -197,7 +222,7 @@
      Tracking is -0.02em. Letter-spacing applies to word spaces as well as
      letters, so a tighter value closes the words up at this size. */
   --font-size-title: 2.75rem;
-  --line-height-title: 2.75rem;
+  --line-height-title: 3.25rem;
   --letter-spacing-title: -0.02em;
   --title-max-width: none;
 
@@ -253,9 +278,9 @@
 
                      375px   1440px
        small size      14      17
-       h1 (title)      36      57       drop = 22      drop = 40
-       h2 (section)    28      42       drop = 14      drop = 25
-       h3 (standfirst) 23      30       drop =  9      drop = 13
+       h1 (title)      40      54       drop = 26      drop = 37
+       h2 (section)    30      47       drop = 16      drop = 30
+       h3 (standfirst) 21      26       drop =  7      drop =  9
        body copy       18      23       drop =  4      drop =  6
 
      Each depends on --font-size-small and --line-height-small, which set the
@@ -275,9 +300,9 @@
      --number-drop-body is the only one not beside a heading — it puts the
      footnote mark on the first line of its footnote. */
   --number-drop-body: 0.25rem;
-  --number-drop-h1: 1.375rem;
-  --number-drop-h2: 0.875rem;
-  --number-drop-h3: 0.5625rem;
+  --number-drop-h1: 1.625rem;
+  --number-drop-h2: 1rem;
+  --number-drop-h3: 0.4375rem;
 }
 
 /* The one breakpoint, declared next to the values it changes.
@@ -302,13 +327,13 @@
     --line-height-small: 1.5rem;
 
     --font-size-standfirst: 2rem;
-    --line-height-standfirst: 2.5rem;
+    --line-height-standfirst: 2rem;
 
     --font-size-section: 3rem;
-    --line-height-section: 3.375rem;
+    --line-height-section: 4rem;
 
-    --font-size-title: 4.5rem;
-    --line-height-title: 4.25rem;
+    --font-size-title: 4.375rem;
+    --line-height-title: 4rem;
     /* The text column, not a measure of its own: the title sits inside
        .container, so this resolves to the column's content box — 700px at
        1440 — and the title and body copy break on the same width. */
@@ -328,8 +353,8 @@
 
     /* Measured again at this step, for the same reasons as in :root. */
     --number-drop-body: 0.375rem;
-    --number-drop-h1: 2.5rem;
-    --number-drop-h2: 1.5625rem;
-    --number-drop-h3: 0.8125rem;
+    --number-drop-h1: 2.3125rem;
+    --number-drop-h2: 1.875rem;
+    --number-drop-h3: 0.5625rem;
   }
 }
