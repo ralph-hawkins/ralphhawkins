@@ -63,16 +63,19 @@ footer {
   to   { opacity: 1; }
 }
 
-/* Every block of a post except the title. The title is inside .poster, so
-   .poster is not animated and its standfirst fades on its own. The structure
-   drawing is in the list too: it belongs to the writing, so it arrives with
-   it rather than with the title.
+/* Every block of a post except the title and the running head. The title is
+   inside .poster, so .poster is not animated and its standfirst fades on its
+   own. The structure drawing is in the list too: it belongs to the writing,
+   so it arrives with it rather than with the title.
 
-   no-preference rather than switching off again under reduce, so this ten
+   <header> came out on 2026-12-10. It is furniture rather than part of the
+   note — the same name and the same two lines on every page — so it has
+   nothing to announce and is simply there when the page is.
+
+   no-preference rather than switching off again under reduce, so this nine
    selector list exists once. A browser that does not know the query shows
    the page without animating it. */
 @media (prefers-reduced-motion: no-preference) {
-  .is-weeknote header,
   .is-weeknote main > hr,
   .is-weeknote .note-diagram,
   .is-weeknote .note-date,
