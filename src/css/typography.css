@@ -218,7 +218,15 @@ h4, h5, h6 {
    The small size in a body line box, where the gutter figures beside it take
    the small leading as well. The date is the one of them that is in the flow,
    so its height has to be a whole body line or everything under it — the
-   title included — sits off the grid. Nothing about how it looks changes. */
+   title included — sits off the grid. Nothing about how it looks changes.
+
+   No background, where the figures below it have one. The structure drawing
+   runs under the gutter and shows through behind the date, which is the
+   intent: a cover would punch a hole in the drawing the width of the digits.
+   The cost is contrast — #505a5f on a #c4c8cc stroke is 4.20:1, under the
+   4.5:1 floor — and it is accepted, because the stroke is a 1px line rather
+   than a field, so a glyph crosses one for a pixel of its width and sits on
+   the 6.03:1 background for the rest. */
 .note-date {
   margin-top: 0;
   margin-bottom: var(--space-line);

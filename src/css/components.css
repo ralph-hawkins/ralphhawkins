@@ -257,7 +257,13 @@ sup.footnote-ref {
    is absolutely positioned at its static position, so its box top is the
    item's first line box, and small type in a body line box otherwise sits 4px
    high at 375 and 6px at 1440. The padding costs no layout because the mark
-   is out of the flow. */
+   is out of the flow.
+
+   No background, like the post date and unlike the sticky figures. The
+   structure drawing runs under the gutter and shows through behind the mark,
+   which is the intent: a cover would blank the slot. Same trade as the
+   date — 4.20:1 on a stroke against the 4.5:1 floor, accepted because the
+   stroke is a 1px line rather than a field. */
 .footnote-item::before {
   content: counter(footnote);
   position: absolute;

@@ -62,11 +62,24 @@
   pointer-events: none;
 }
 
-/* The left edge of the drawing is the left edge of the text column: half of
-   whatever the viewport has over .container's cap, then the page margin. The
-   percentage is of this box, which is the viewport's width. */
+/* The left edge of the drawing is the left edge of the page margin — outside
+   the number gutter, not the text column. Half of whatever the viewport has
+   over .container's cap and no more, so below 600px, where the viewport is
+   narrower than the cap, the max() floors it at zero and the drawing starts
+   at the screen edge.
+
+   The percentage is of this box, which is the viewport's width.
+
+   It runs under the gutter now, where it used to start to the right of it.
+   The sticky figures that park there are opaque — background plus
+   background-clip: content-box in typography.css — so each covers the
+   drawing behind its own digits. That is for the figures sliding over each
+   other, not for the drawing. The two marks that do not stick, the post date
+   and the footnote numbers, have no cover and the drawing shows through
+   them: at #505a5f on a #c4c8cc stroke that is 4.20:1 against a 4.5:1 floor,
+   accepted because the stroke is a 1px line rather than a field. */
 .note-diagram svg {
-  margin-left: calc(max(0px, (100% - var(--content-width)) / 2) + var(--page-margin-left));
+  margin-left: max(0px, (100% - var(--content-width)) / 2);
 }
 
 /* One drawing per cell size, because 104 and 128 are both whole numbers of

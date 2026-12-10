@@ -45,16 +45,20 @@ const WORDS_PER_TRIANGLE = 12;
    this they stop reading as lines. */
 const MIN_DIAGONAL_GAP = 4;
 
-/* Below the site's one breakpoint the viewport is at most 599px wide and the
-   text column starts --page-margin-left (50px) in, so 549px of a row can ever
-   be seen: five whole cells of 104px and part of a sixth. Cells after that
-   cannot be reached at this size, so the small drawing stops there.
+/* Below the site's one breakpoint the viewport is at most 599px wide and a
+   row starts at the screen edge, so 599px of it can ever be seen: five whole
+   cells of 104px and part of a sixth. Cells after that cannot be reached at
+   this size, so the small drawing stops there.
+
+   The row used to start --page-margin-left in, which left 549px — five whole
+   cells and part of a sixth as well, so the cap did not move when the
+   drawing did on 2026-12-10.
 
    The large drawing is not capped. A viewport above the breakpoint has no
    upper bound, and a row that stopped short would under-report the note on a
    wide screen.
 
-   Re-derive this if the breakpoint or --page-margin-left moves. */
+   Re-derive this if the breakpoint or the drawing's left edge moves. */
 const MAX_SMALL_CELLS = 6;
 
 /* The limit on the number of triangles in a cell.
