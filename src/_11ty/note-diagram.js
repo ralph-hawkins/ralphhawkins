@@ -235,10 +235,15 @@ function noteDiagram(content) {
   if (!content) return "";
   const rows = rowsFromHtml(String(content));
   if (rows.length === 0) return "";
+  // Two boxes, not one. The outer is the clip and is pinned to the rule and
+  // the colophon rule; the inner is what drifts as the reader scrolls, and it
+  // has to be a box of its own or moving it would move the clip with it.
+  // See .note-diagram__drift in diagram.css.
   return '<div class="note-diagram" aria-hidden="true">'
+    + '<div class="note-diagram__drift">'
     + svgFor(rows, CELL.small, MAX_SMALL_CELLS, "note-diagram__small")
     + svgFor(rows, CELL.large, Infinity, "note-diagram__large")
-    + "</div>";
+    + "</div></div>";
 }
 
 module.exports = { noteDiagram, rowsFromHtml, svgFor, CELL, TRIANGLE_LIMIT, MAX_SMALL_CELLS };

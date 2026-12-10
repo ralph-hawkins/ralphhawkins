@@ -108,3 +108,59 @@
   stroke-width: var(--hairline-width);
   stroke-linejoin: miter;
 }
+
+/* THE DRIFT
+
+   The drawing moves at about 70% of the page's speed, so it falls behind the
+   writing as the reader goes down a post. It is the only thing on the site
+   that moves while the page is being read.
+
+   The percentage is of this box, which is the full height of the wrapper and
+   so of the article. That is what holds the rate steady from post to post: a
+   long note has a taller box, so the same percentage travels further over a
+   longer scroll. A fixed length cannot do that — it would drift fast on a
+   short note and barely at all on a long one. 31% of the article works out
+   at 30% of the page's scroll, because the article is about nine tenths of
+   the scrollable height. Measured across five notes at both widths: 29.3%
+   to 31.1%.
+
+   A box of its own rather than the wrapper, because the wrapper is the clip.
+   Moving the wrapper would take its top edge off the rule and its bottom
+   past the colophon rule. */
+.note-diagram__drift {
+  height: 100%;
+}
+
+/* Nothing moves for the first 300px of scroll. The rule under the running
+   head sits 256px down the page on a desktop and 260px on a phone, so by
+   300px it is off screen and no reader can see whether the drawing still
+   lines up with it. The drawing's top legs land exactly on that rule and the
+   two read as one line; drifting from the first pixel would pull them apart
+   in front of the reader, which is the one thing this drawing must not do.
+   The arrival glide ends at 256px, so the whole arrival happens inside the
+   still part.
+
+   Behind @supports, so a browser without scroll-driven animations shows the
+   static drawing exactly as before rather than nothing. Same fail-safe shape
+   as the arrival fade in base.css. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .note-diagram__drift {
+      /* Firefox will not run this without a non-zero duration, and the
+         shorthand resets animation-timeline, so the timeline comes after it.
+         The duration itself is ignored: the scroll position drives it. */
+      animation: note-diagram-drift 1s linear both;
+      /* scroll(root), not scroll(). The default is the nearest scroll
+         container, and .note-diagram is one: overflow: hidden makes an
+         element programmatically scrollable, so it counts. Bound to that,
+         the timeline never advances, because the wrapper never scrolls —
+         the animation attaches, reports itself running, and moves nothing. */
+      animation-timeline: scroll(root);
+      animation-range: 300px 100%;
+    }
+  }
+}
+
+@keyframes note-diagram-drift {
+  to { transform: translateY(31%); }
+}
