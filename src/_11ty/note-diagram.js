@@ -246,4 +246,31 @@ function noteDiagram(content) {
     + "</div></div>";
 }
 
-module.exports = { noteDiagram, rowsFromHtml, svgFor, CELL, TRIANGLE_LIMIT, MAX_SMALL_CELLS };
+/* The drawing's path data on its own, for the Open Graph card.
+
+   The card is built by Satori, which takes an element tree rather than a
+   string of HTML, so it wants the `d` and nothing round it. fill, stroke and
+   stroke-width are the card's to set: there is no stylesheet behind a card
+   the way diagram.css sits behind the page.
+
+   The box is given rather than derived, because the card clips the drawing
+   where the viewport clips it on the page. Rows and cells past that box are
+   dropped rather than drawn outside it: they would look the same and cost
+   bytes. */
+function diagramPath(rows, side, width, height) {
+  const visible = rows.slice(0, Math.ceil(height / side));
+  if (visible.length === 0) return "";
+  const maxCells = Math.ceil(width / side);
+  return visible
+    .map((cells, r) =>
+      cells
+        .slice(0, maxCells)
+        .map((words, c) => cellPath(c, r, side, trianglesFor(words, side)))
+        .join("")
+    )
+    .join("");
+}
+
+module.exports = {
+  noteDiagram, rowsFromHtml, svgFor, diagramPath, CELL, TRIANGLE_LIMIT, MAX_SMALL_CELLS,
+};

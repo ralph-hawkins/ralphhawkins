@@ -153,7 +153,10 @@ module.exports = function(eleventyConfig) {
   // page has no explicit image in front matter.
   eleventyConfig.on("eleventy.after", async ({ dir }) => {
     const { generateOgImages } = require("./src/_11ty/og-images.js");
-    const count = await generateOgImages(path.join(dir.output, "images", "og"));
+    // The site directory as well as the image directory: the cards read each
+    // post's built page for the structure drawing behind the title.
+    const count = await generateOgImages(
+      path.join(dir.output, "images", "og"), dir.output);
     if (count > 0) console.log(`[og-images] rendered ${count} image(s)`);
   });
 

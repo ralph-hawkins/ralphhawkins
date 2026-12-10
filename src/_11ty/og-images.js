@@ -15,6 +15,7 @@ const { fontMetrics } = require("./font-metrics.js");
 // so a card and the page it links to cannot disagree about either.
 const { postVersion } = require("./post-versions.js");
 const { dateNumeric } = require("./filters/date-filters.js");
+const { rowsFromHtml, diagramPath, CELL } = require("./note-diagram.js");
 
 const WIDTH = 1200;
 const HEIGHT = 630;
@@ -114,14 +115,43 @@ function balancedWidth(text, fontSize, maxWidth) {
 //
 // Satori has no CSS grid, so the title is placed absolutely from these
 // numbers.
-const PAGE_LINE = 1.43 * 16 * 1.5;         // --font-size-base x --line-height-base
-const BASELINE = PAGE_LINE / 8;            // the poster's baseline grid
+// The card's grid is the site's grid: half a body line, which is 16px at the
+// step the desktop page sets. The structure drawing's cell is 128px, so a cell
+// is eight of them — the same relation the page has, where a cell is four
+// --space-line and the grid is half a line. That is what lets the title's
+// lines and the drawing's cell edges share one lattice.
+//
+// It was (1.43 * 16 * 1.5) / 8 = 4.29px until 2026-12-10, derived from
+// --font-size-base and --line-height-base, neither of which has existed since
+// the type rewrite. See THE BASELINE GRID in CLAUDE.md.
+const BASELINE = 16;
 
 const CARD_MARGIN = 60;
 const SHEET_W = WIDTH - 2 * CARD_MARGIN;
 const SHEET_X = CARD_MARGIN;
 const SAFE_H = HEIGHT - 2 * CARD_MARGIN;
 const INK_BOTTOM = HEIGHT - CARD_MARGIN;
+
+// THE STRUCTURE DRAWING
+// ---------------------------------------------------------------------------
+// The same drawing that sits behind the note, from the same rows: og-images.js
+// reads the built page and hands it to note-diagram.js, so a card and its page
+// cannot disagree about a note's shape.
+//
+// It starts at the sheet's top left corner and runs off the bottom and right
+// edges of the card, which is the page's arrangement — there the drawing is
+// anchored to the page margin and cut by the viewport. So the margin holds on
+// two sides and the drawing bleeds past the other two.
+//
+// The cell is 128px, the page's own desktop cell, rather than a size fitted to
+// each card. A drawing scaled per post would make every card's cell a
+// different size and the set would stop looking like a set — the same argument
+// that fixes the gutter furniture at 40px.
+const DIAGRAM_X = CARD_MARGIN;
+const DIAGRAM_Y = CARD_MARGIN;
+const DIAGRAM_W = WIDTH - CARD_MARGIN;
+const DIAGRAM_H = HEIGHT - CARD_MARGIN;
+const DIAGRAM_STROKE = "#c4c8cc";
 
 // THE GUTTER
 // ---------------------------------------------------------------------------
@@ -185,9 +215,18 @@ const FURNITURE_COLOR = "#505a5f";
 // turns a baseline the fit has chosen into the `top` Satori wants.
 const BOX_BELOW_BASELINE = 0.1545;
 
-// Leadings are rounded to the baseline exactly as poster.css rounds them, so
-// the card's type sits on the same rhythm.
-const snap = (v) => Math.round(v / BASELINE) * BASELINE;
+// Leadings are put on the baseline, so the card's type sits on the site's
+// rhythm. Up to the next line, never down to the nearest.
+//
+// Rounding down shortens the leading, and TITLE_LINE_HEIGHT is already near
+// the floor where two lines of a title touch. On a 16px baseline the nearest
+// line can be 8px below the wanted leading, which at these sizes is enough to
+// close the gap: measured across all 63 cards, nearest-rounding left seven
+// titles under 4px of clear space and "Mutually assured limbo" with 1px.
+// Rounding up cannot go below the wanted leading at all, and leaves 6px on
+// the tightest card. It is also better than the 4.29px baseline this
+// replaced, which left two cards at 3px.
+const snap = (v) => Math.ceil(v / BASELINE) * BASELINE;
 
 // The leading .page-title carries in src/css/typography.css, so a title sets
 // the same way on the card as it does on the page it links to.
@@ -284,7 +323,7 @@ const SHEET_COLOR = "#EBEDF0";
 //
 // No crop. Nothing is clipped to an em box here: the size is solved so the
 // words fit, rather than fitted to a target and then cut.
-function foreground({ title, date, number }) {
+function foreground({ title, date, number, diagram }) {
   const heading = drawable(title);
 
   // What the title gets. Each piece of furniture is charged for separately,
@@ -370,9 +409,40 @@ function foreground({ title, date, number }) {
         fontFamily: "volksans",
       },
       children: [
+        // The drawing first, because tree order is paint order in Satori as it
+        // is in a browser and everything else goes over it. It is the one
+        // thing on the card that does overlap: the title sits on top of it,
+        // black on a #c4c8cc stroke, which measures 11.64:1.
+        //
+        // An SVG element in the tree, not an <img> holding the drawing as a
+        // data URI. Satori renders both, but Sharp will not rasterise an SVG
+        // nested inside an SVG — the card came out with no drawing on it at
+        // all, and silently, because neither library treats it as an error.
+        // Drawn this way it stays vector from here to the PNG and is never
+        // rasterised twice.
+        ...(diagram ? [{
+          type: "svg",
+          props: {
+            width: DIAGRAM_W,
+            height: DIAGRAM_H,
+            viewBox: `0 0 ${DIAGRAM_W} ${DIAGRAM_H}`,
+            style: { position: "absolute", left: DIAGRAM_X, top: DIAGRAM_Y },
+            children: {
+              type: "path",
+              props: {
+                // Keeps every number in the path an integer, so the 1px
+                // strokes land on the pixel grid, exactly as on the page.
+                transform: "translate(.5 .5)",
+                d: diagram,
+                fill: "none",
+                stroke: DIAGRAM_STROKE,
+                strokeWidth: 1,
+              },
+            },
+          },
+        }] : []),
         // The date, then the number, then the title — tree order, which is
-        // paint order in Satori as it is in a browser. Nothing overlaps, so
-        // the order is for reading the code rather than for the picture.
+        // paint order in Satori as it is in a browser.
         ...(date ? [furniture(date, furnitureTop(dateBaseline), SHEET_W)] : []),
         ...(number ? [furniture(number, furnitureTop(firstBaseline), GUTTER)] : []),
         {
@@ -438,6 +508,7 @@ const DEPENDENCIES = [
   path.join(__dirname, "font-metrics.js"),
   path.join(__dirname, "post-versions.js"),
   path.join(__dirname, "filters", "date-filters.js"),
+  path.join(__dirname, "note-diagram.js"),
   POSTS_DIR,
 ];
 
@@ -489,7 +560,31 @@ function postList() {
   return posts;
 }
 
-async function generateOgImages(outputDir) {
+// The rows of a post's structure, read off the page the build has just
+// written. Markdown cannot answer for this — rowsFromHtml counts rendered
+// blocks — so the card is derived from the same HTML the reader gets.
+//
+// The page's directory is the post's filename, date prefix and all, where the
+// card's own file is named by the slug with that prefix stripped. The two are
+// not interchangeable and using the slug here found nothing, so every card
+// rendered without a drawing and nothing said so.
+//
+// A page that is not there is not fatal — a watcher's first build of a new
+// post looks like that — but it is worth a line, because the quiet version of
+// this cost a round of rendering all 63 cards to find.
+function diagramFor(siteDir, post) {
+  if (!siteDir) return null;
+  const dir = post.file.replace(/\.md$/, "");
+  const page = path.join(siteDir, "posts", "weeknotes", dir, "index.html");
+  if (!fs.existsSync(page)) {
+    console.warn(`[og-images] no page for ${post.slug}, so its card has no drawing`);
+    return null;
+  }
+  const rows = rowsFromHtml(fs.readFileSync(page, "utf8"));
+  return diagramPath(rows, CELL.large, DIAGRAM_W, DIAGRAM_H) || null;
+}
+
+async function generateOgImages(outputDir, siteDir) {
   const satori = (await import("satori")).default;
   const sharp = require("sharp");
   const fontData = fs.readFileSync(FONT_PATH);
@@ -522,6 +617,7 @@ async function generateOgImages(outputDir) {
     const published = (version && version.published) || post.date;
     jobs.push(render(card({
       title: post.data.title || post.slug,
+      diagram: diagramFor(siteDir, post),
       date: dateNumeric(published),
       // The same guard the poster uses: a draft has no place in the sequence,
       // so it shows the date and no number.
