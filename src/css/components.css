@@ -207,11 +207,11 @@ div.year-group:not(:last-of-type) {
    Above: a line, the rule, a line. The rule stands in for the level's own
    space above.
 
-   Below: half a line, where the scale gives an h3 nothing. Nothing below is
+   Below: half a line, where the scale gives an h3 a full one. A full line is
    right in a post, where the next thing is a paragraph; here the next thing
-   is the first row of a list whose rows are half a line apart, and at zero
-   the month reads as that row's own line rather than as a heading over all
-   of them. */
+   is the first row of a list whose rows are half a line apart, and a whole
+   line reads as a break in the list rather than as a heading over it. Half a
+   line is the gap the rows already use, so the month sits in their rhythm. */
 div.month-group h3 {
   border-top: var(--hairline);
   margin-top: var(--space-line);

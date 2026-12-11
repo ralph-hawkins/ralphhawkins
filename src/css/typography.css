@@ -47,19 +47,23 @@ h2 {
   margin: var(--space-above-h2) 0 var(--space-line);
 }
 
-/* No space below h3 or h4: the heading sits straight on what it introduces,
-   so the pair reads as one block, and the space above separates it from the
-   last one. At this size the gap is only the leading either side, about 9px
-   at 1440 — the first thing to look at if the pair ever reads as crowded. */
+/* A line below, like an h1 and an h2. At this size the heading and its
+   first paragraph read as crowded set solid — the gap was only the leading
+   either side, about 9px at 1440 — so the pair is opened up to a full line
+   and the two lines above still separate it from the section before.
+   A whole line, so the writing stays on the baseline grid. The notes list's
+   month heading overrides this with half a line; see components.css. */
 h3 {
   font-size: var(--font-size-standfirst);
   line-height: var(--line-height-standfirst);
-  margin: var(--space-above-h3) 0 0;
+  margin: var(--space-above-h3) 0 var(--space-line);
 }
 
 /* Body size, the floor of the scale. Nothing on the site uses h4 or below;
    the level is defined so the scale is complete rather than stopping where
-   the writing happens to have reached. */
+   the writing happens to have reached. Nothing below it: at body size the
+   heading sits straight on what it introduces without reading as crowded,
+   which is what an h3 could not do. */
 h4, h5, h6 {
   font-size: var(--font-size-body);
   line-height: var(--line-height-body);
