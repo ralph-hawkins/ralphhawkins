@@ -227,10 +227,10 @@ h4, h5, h6 {
    No background, where the figures below it have one. The structure drawing
    runs under the gutter and shows through behind the date, which is the
    intent: a cover would punch a hole in the drawing the width of the digits.
-   The cost is contrast — #505a5f on a #c4c8cc stroke is 4.20:1, under the
-   4.5:1 floor — and it is accepted, because the stroke is a 1px line rather
-   than a field, so a glyph crosses one for a pixel of its width and sits on
-   the 6.03:1 background for the rest. */
+   It costs no contrast. #505a5f on the stroke is 4.89:1, over the 4.5:1
+   floor, which is why the tint was lightened when the drawing was rebuilt:
+   the gutter's uncovered marks are the reason it has to clear that floor at
+   all. See --diagram-stroke in variables.css. */
 .note-date {
   margin-top: 0;
   margin-bottom: var(--space-line);

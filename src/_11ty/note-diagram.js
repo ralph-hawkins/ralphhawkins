@@ -1,15 +1,27 @@
 /* THE STRUCTURE DRAWING BEHIND A WEEK NOTE
    ------------------------------------------------------------------------
-   Each week note gets a drawing made from its own structure, in pale grey
-   outlines behind the writing, so a reader can see the size and shape of a
-   note before reading it.
+   Each week note gets a drawing made from its own structure, in a pale tint
+   behind the writing, so a reader can see the size and shape of a note
+   before reading it.
 
-   A row is a section: the writing before the first ## is row one, and every
-   ## after that opens another. A ### stays in its parent's row. A cell is one
-   block of writing in that row — a paragraph, a list, or a quotation — and
-   holds a fan of nested right-angled triangles, one triangle for every twelve
-   words. So a row's length is how much a section says and a cell's density is
-   how long a block is.
+   It is a grid of square cells, six across. One row is one paragraph, in
+   reading order. One cell is one sentence, and every cell holds a
+   right-angled triangle: both legs and the hypotenuse. How many hash lines
+   run inside that triangle, parallel to the hypotenuse, is how long the
+   sentence is — see FAN_BANDS.
+
+   The right angle turns with the cell's position in the grid, not with the
+   writing: (row + column) modulo four, clockwise from the top left. One step
+   along a row and one step down a column, so neighbours meet on opposite
+   corners and the cells step against each other.
+
+   A subheading is not a row. It leaves a gap between two runs of rows, and
+   that gap is the one piece of the drawing the stylesheet sets rather than
+   the geometry — see runsOf.
+
+   So a drawing is as tall as the note has paragraphs, as full across as its
+   paragraphs have sentences, and its texture is where the long sentences
+   fall.
 
    WHY THIS READS THE RENDERED HTML AND NOT THE MARKDOWN
    Six posts set their images with a Nunjucks macro, which is still a bare
@@ -20,85 +32,42 @@
 
    It is given the post's body and scans from .post-content, the same marker
    excerpt.js uses. That matters: a whole page would hand it the footer's
-   lists and the running head's paragraphs, and both are cells by the rules
-   above. The colophon inside the body would count for nothing either way — it
-   is a heading and a <dl> — but the furniture outside it would not.
+   lists and the running head's paragraphs, and both are rows by the rules
+   above. The colophon inside the body would count for nothing either way —
+   it is a heading and a <dl> — but the furniture outside it would not.
 
-   The geometry is drawn twice, once per cell size, because every value in it
-   has to be a whole number of pixels at both — see CELL below. */
-const { wordCount } = require("./filters/excerpt.js");
-
-/* The side of a cell: four body lines, so the drawing sits on the rhythm the
-   writing sets.
-
-   MUST MATCH --space-line in src/css/variables.css, which is 1.625rem (26px)
-   below 600px and 2rem (32px) from 600px. Four times each is the pair below.
-   There is a matching note beside those values. Nothing scales one drawing to
-   the other size: a scaled 104 is not a whole number of pixels at 128. */
-const CELL = { small: 104, large: 128 };
-
-/* One triangle for every twelve words, rounded, and never fewer than one. */
-const WORDS_PER_TRIANGLE = 12;
-
-/* How close two diagonals may come, measured at right angles to them and from
-   the middle of one stroke to the middle of the next. Packed tighter than
-   this they stop reading as lines. */
-const MIN_DIAGONAL_GAP = 4;
-
-/* Below the site's one breakpoint the viewport is at most 599px wide and a
-   row starts at the screen edge, so 599px of it can ever be seen: five whole
-   cells of 104px and part of a sixth. Cells after that cannot be reached at
-   this size, so the small drawing stops there.
-
-   The row used to start --page-margin-left in, which left 549px — five whole
-   cells and part of a sixth as well, so the cap did not move when the
-   drawing did on 2026-12-10.
-
-   The large drawing is not capped. A viewport above the breakpoint has no
-   upper bound, and a row that stopped short would under-report the note on a
-   wide screen.
-
-   Re-derive this if the breakpoint or the drawing's left edge moves. */
-const MAX_SMALL_CELLS = 6;
-
-/* The limit on the number of triangles in a cell.
-
-   The diagonals of a cell are the lines x + y = L, so the distance between
-   two of them measured at right angles is the difference in L over root two.
-   The legs are rounded to whole pixels, so what sets the real spacing is the
-   smallest gap between consecutive legs, not the average. Worked out rather
-   than written down, so it follows the cell size. */
-function triangleLimit(side) {
-  let limit = 1;
-  for (let n = 1; n <= side; n++) {
-    let smallest = Infinity;
-    let previous = 0;
-    for (let k = 1; k <= n; k++) {
-      const leg = Math.round((side * k) / n);
-      smallest = Math.min(smallest, leg - previous);
-      previous = leg;
-    }
-    if (smallest / Math.SQRT2 >= MIN_DIAGONAL_GAP) limit = n;
-  }
-  return limit;
-}
-
-const TRIANGLE_LIMIT = {
-  [CELL.small]: triangleLimit(CELL.small),
-  [CELL.large]: triangleLimit(CELL.large),
-};
-
-function trianglesFor(words, side) {
-  const wanted = Math.max(1, Math.round(words / WORDS_PER_TRIANGLE));
-  return Math.min(TRIANGLE_LIMIT[side], wanted);
-}
+   WHY IT IS DRAWN IN TWELFTHS OF A CELL
+   One drawing serves both cell sizes, so the stylesheet can set the cell
+   from the baseline grid and the number is written once. Twelfths, because a
+   fan divides its triangle into one, two, three or four parts and twelve is
+   the smallest number all four divide into — so every number in the geometry
+   is a whole one. */
+const { wordCount, htmlToText } = require("./filters/excerpt.js");
 
 /* READING THE STRUCTURE ------------------------------------------------- */
 
-// One block of writing each. A heading, a rule, a figure or a caption is not.
-const CELL_TAGS = new Set(["p", "ul", "ol", "blockquote"]);
+/* How wide the grid is, in cells. A row shows its first COLUMNS sentences and
+   the rest are not drawn.
 
-// Elements whose whole subtree is apparatus rather than writing.
+   Six, because the grid has to be mostly full to read as a drawing rather
+   than as graph paper. Across the site's 762 rows the median has three
+   sentences in it and the 90th has five, so twelve columns would leave three
+   quarters of every row empty. Six loses 95 sentences of 2,275 — four per
+   cent — and doubles the size of every mark. */
+const COLUMNS = 6;
+
+// One row of the drawing each.
+const ROW_TAGS = new Set(["p", "ul", "ol"]);
+
+/* A heading is not a row. It breaks the grid, leaving one empty row with no
+   lines in it, and every level does: the writing's own breaks are what the
+   drawing follows, not a particular depth of heading. A blockquote is not
+   here either, because the paragraphs inside it are rows like any others. */
+const HEADING_TAGS = new Set(["h1", "h2", "h3", "h4", "h5", "h6"]);
+
+/* Elements whose whole subtree is apparatus rather than writing. A figure is
+   a picture and its caption: it makes no row and no break, so a note with
+   images draws the same as one without. */
 const SKIPPED_TAGS = new Set(["figure"]);
 
 // Tags that never have a closing tag, so they can never open a subtree.
@@ -126,16 +95,72 @@ function endOfElement(html, tag, from) {
    reason to keep the class name: everything outside it is furniture. */
 const BODY_MARKER = '<div class="post-content">';
 
-// The rows of a note, each one a list of word counts: one number per cell.
+/* The sentences of a piece of HTML, as a word count each.
+
+   A sentence ends at a full stop, question mark or exclamation mark followed
+   by a space or the end of the text. That counts an abbreviation or a decimal
+   as two sentences now and again. Accepted: no sentence count is printed
+   anywhere, so nothing on the page can disagree with it, and one mark out of
+   place in a texture is not a fault a reader can see.
+
+   Words are counted by the colophon's own counter, so a note's sentences add
+   up to the number its Words row prints. */
+function sentenceWords(html) {
+  const text = htmlToText(html);
+  if (!text) return [];
+  return text
+    .split(/(?<=[.!?])["')\]]?\s+/)
+    .map((sentence) => wordCount(sentence))
+    .filter((words) => words > 0);
+}
+
+/* A list counts its items, not its punctuation: the items are rarely written
+   as sentences, so the whole list would otherwise come to one mark however
+   many things were in it. Each item contributes at least one. */
+function listSentences(html) {
+  const items = [];
+  const open = /<li\b[^>]*>/gi;
+  let match;
+  while ((match = open.exec(html))) {
+    const end = endOfElement(html, "li", open.lastIndex);
+    const words = sentenceWords(html.slice(match.index, end));
+    if (words.length) items.push(...words);
+    open.lastIndex = end;
+  }
+  return items;
+}
+
+/* A break row says something only between two rows of writing. One at the top
+   would hold the first row off the rule under the running head, which is the
+   one place the drawing has to land exactly; one at the foot would hang below
+   the writing; and two together would open a gap wider than a new section
+   earns. */
+function tidy(rows) {
+  const out = [];
+  for (const row of rows) {
+    if (row === null && (out.length === 0 || out[out.length - 1] === null)) continue;
+    out.push(row);
+  }
+  while (out.length && out[out.length - 1] === null) out.pop();
+  return out;
+}
+
+/* The rows of a note: one per paragraph, in reading order. Each is a list of
+   word counts, one per sentence, and a break row is null.
+
+   Scoped to the body if the marker is there, and the whole string if it is
+   not — which is what a body on its own looks like. That scoping is
+   load-bearing: pointed at a whole page this counts the footer's lists and
+   the running head's paragraphs as writing. */
 function rowsFromHtml(input) {
-  // Scoped to the body if the marker is there, and the whole string if it is
-  // not — which is what a body on its own looks like.
   const start = input.indexOf(BODY_MARKER);
   const html = start === -1
     ? input
     : input.slice(start + BODY_MARKER.length, endOfElement(input, "div", start + BODY_MARKER.length) - "</div>".length);
   const rows = [];
-  let row = null;
+  // A list belongs to the paragraph it follows, so the row stays open until
+  // something that is not a list comes along.
+  let openParagraph = false;
   let match;
   TAG.lastIndex = 0;
   while ((match = TAG.exec(html))) {
@@ -147,130 +172,172 @@ function rowsFromHtml(input) {
     const after = match.index + whole.length;
 
     // The footnotes are apparatus about the whole post, and a figure is a
-    // picture with a caption. Neither is writing the note is made of.
+    // picture with a caption. Neither is writing the note is made of, and
+    // stepping over a figure leaves the open paragraph open: an image between
+    // a paragraph and its list does not separate them.
     if ((tag === "section" && /\bfootnotes\b/.test(classes)) || SKIPPED_TAGS.has(tag)) {
       TAG.lastIndex = endOfElement(html, tag, after);
       continue;
     }
 
-    // A ## opens a row. A ### is inside its section's <section> and keeps its
-    // parent's row, so only .note-section counts.
-    if (tag === "section") {
-      if (/\bnote-section\b/.test(classes)) rows.push((row = []));
+    if (HEADING_TAGS.has(tag)) {
+      rows.push(null);
+      openParagraph = false;
       continue;
     }
 
-    if (CELL_TAGS.has(tag)) {
-      const end = endOfElement(html, tag, after);
-      // The writing before the first ## has no section of its own.
-      if (!row) rows.push((row = []));
-      // The same count the colophon's Words row uses, so the two agree.
-      row.push(wordCount(html.slice(match.index, end)));
-      TAG.lastIndex = end;
+    if (!ROW_TAGS.has(tag)) continue;
+
+    const end = endOfElement(html, tag, after);
+    const block = html.slice(match.index, end);
+    const sentences = tag === "p" ? sentenceWords(block) : listSentences(block);
+    TAG.lastIndex = end;
+    if (sentences.length === 0) continue;
+
+    if (tag === "p") {
+      rows.push(sentences);
+      openParagraph = true;
+      continue;
     }
+
+    // A list with no paragraph before it is a row of its own.
+    if (openParagraph) rows[rows.length - 1].push(...sentences);
+    else rows.push(sentences);
+    openParagraph = false;
   }
-  // A section with no blocks of writing in it has no row.
-  return rows.filter((cells) => cells.length > 0);
+  return tidy(rows);
 }
 
 /* DRAWING IT ------------------------------------------------------------ */
 
-/* Every triangle in a cell shares the right-angle corner, so the legs of the
-   smaller ones lie exactly under the legs of the largest. What is drawn is
-   the two full legs once, and then one diagonal per triangle — the same lines
-   on screen, in about a third of the bytes.
+/* The drawing's own unit: a twelfth of a cell. See the head of this file. */
+const SUB = 12;
 
-   The corner turns by position so the drawing does not read as a grid of the
-   same mark: (row + cell) modulo four, from the top left clockwise. */
-function cellPath(column, rowIndex, side, triangles) {
-  const x = column * side;
-  const y = rowIndex * side;
-  const corner = (rowIndex + column) % 4;
-  const left = corner === 1 || corner === 2;      // corner on the cell's right edge
-  const bottom = corner === 2 || corner === 3;    // corner on the cell's bottom edge
-  const ox = left ? x + side : x;
-  const oy = bottom ? y + side : y;
-  const sx = left ? -1 : 1;
+/* How long a sentence has to be to earn another line in its fan. Under 8
+   words is the bare triangle, then one hash, then two, and over 16 words is
+   three.
+
+   Measured off the 2,180 sentences the drawing shows. 8 is their quarter
+   point and 12 is their median, and both of those fall out of the arithmetic
+   whatever the top band is set to — only the third number was a choice. 16
+   leaves the densest fan on a third of cells, so a page still reads as
+   hatched, with no fan rarer than a fifth; 60 of the 62 notes use all four.
+
+   These are fixed numbers rather than a measurement taken at build time. A
+   drawing that quietly changed meaning for old notes as new ones were
+   written would be worse than one that is a little out of date. */
+const FAN_BANDS = [8, 12, 16];
+
+/* How many parts the fan cuts its triangle into: the hypotenuse, and a hash
+   line for each part under it. One to four. */
+function divisionsFor(words) {
+  let divisions = 1;
+  for (const band of FAN_BANDS) if (words > band) divisions++;
+  return divisions;
+}
+
+/* One cell. `corner` is which corner holds the right angle, clockwise from
+   the top left, and `size` is the cell's side in whatever unit the caller is
+   working in.
+
+   The two legs are drawn as one right angle, then the fan from the smallest
+   line out to the hypotenuse. Every leg is a whole number: size is a
+   multiple of twelve and the fan divides it by one, two, three or four. */
+function cellPath(x, y, size, corner, divisions) {
+  const right = corner === 1 || corner === 2;
+  const bottom = corner === 2 || corner === 3;
+  const ox = right ? x + size : x;
+  const oy = bottom ? y + size : y;
+  const sx = right ? -1 : 1;
   const sy = bottom ? -1 : 1;
-
-  // The two legs, as one right angle: along the top edge, then down the side.
-  const parts = [`M${ox + sx * side} ${oy}H${ox}V${oy + sy * side}`];
-  for (let k = 1; k <= triangles; k++) {
-    const leg = Math.round((side * k) / triangles);
+  const parts = [`M${ox + sx * size} ${oy}H${ox}V${oy + sy * size}`];
+  for (let k = 1; k <= divisions; k++) {
+    const leg = (size * k) / divisions;
     parts.push(`M${ox} ${oy + sy * leg}L${ox + sx * leg} ${oy}`);
   }
   return parts.join("");
 }
 
-/* One <path> for the whole drawing, in whole numbers.
+/* A note's rows, split into runs of rows that touch. A break row is the gap
+   between two runs and is not drawn.
 
-   The half pixel that makes the horizontal and vertical strokes sharp is one
-   transform on the path rather than part of every number: a 1px line is only
-   crisp when its middle sits on a half pixel. That also keeps the numbers
-   short. The box is a pixel over the drawing in each direction, which is the
-   half pixel at each end of the outermost stroke. */
-function svgFor(rows, side, maxCells, className) {
-  if (rows.length === 0) return "";
-  const columns = Math.min(Math.max(...rows.map((cells) => cells.length)), maxCells);
-  const width = columns * side + 1;
-  const height = rows.length * side + 1;
-  const path = rows
-    .map((cells, r) =>
-      cells
-        .slice(0, maxCells)
-        .map((words, c) => cellPath(c, r, side, trianglesFor(words, side)))
-        .join("")
-    )
-    .join("");
-  return `<svg class="${className}" width="${width}" height="${height}" `
-    + `viewBox="0 0 ${width} ${height}"><path transform="translate(.5 .5)" d="${path}"/></svg>`;
+   The gap is one baseline unit, and it cannot be part of the geometry: a
+   baseline unit is a sixth of the desktop's 96px cell and a quarter of the
+   phone's 52px one, so no single fraction of a cell is one unit at both
+   sizes. Each run is its own SVG instead, and the stylesheet spaces them —
+   see .note-diagram svg + svg in diagram.css. `first` is the run's position
+   in the whole note, which is what keeps the corner turning across a gap. */
+function runsOf(rows) {
+  const runs = [];
+  let run = null;
+  rows.forEach((sentences, index) => {
+    if (sentences === null) { run = null; return; }
+    if (!run) { run = { first: index, rows: [] }; runs.push(run); }
+    run.rows.push(sentences);
+  });
+  return runs;
 }
 
-/* The drawing for one post, from the rendered body of its page. Both sizes
-   are in the HTML and the stylesheet shows one; see src/css/diagram.css.
+/* One run's cells, as a list of subpaths. `top` offsets the run down the
+   page, which only the Open Graph card needs — on the page each run is its
+   own SVG and starts at zero. */
+function runPath(run, size, top = 0) {
+  const parts = [];
+  run.rows.forEach((sentences, row) => {
+    sentences.slice(0, COLUMNS).forEach((words, column) => {
+      parts.push(cellPath(column * size, top + row * size, size,
+        (run.first + row + column) % 4, divisionsFor(words)));
+    });
+  });
+  return parts;
+}
+
+/* The drawing for one post, from the rendered body of its page.
+
+   One SVG per run, with no width or height on it: the viewBox gives each its
+   shape and the stylesheet sets the width, so the cell size is written once,
+   beside the baseline grid it has to agree with.
 
    A note with nothing countable in it gets no drawing rather than an empty
    box. */
 function noteDiagram(content) {
   if (!content) return "";
-  const rows = rowsFromHtml(String(content));
-  if (rows.length === 0) return "";
+  const runs = runsOf(rowsFromHtml(String(content)));
+  if (runs.length === 0) return "";
+  const svgs = runs.map((run) =>
+    `<svg viewBox="0 0 ${COLUMNS * SUB} ${run.rows.length * SUB}">`
+    + `<path d="${runPath(run, SUB).join("")}"/></svg>`).join("");
   // Two boxes, not one. The outer is the clip and is pinned to the rule and
   // the colophon rule; the inner is what drifts as the reader scrolls, and it
   // has to be a box of its own or moving it would move the clip with it.
   // See .note-diagram__drift in diagram.css.
-  return '<div class="note-diagram" aria-hidden="true">'
-    + '<div class="note-diagram__drift">'
-    + svgFor(rows, CELL.small, MAX_SMALL_CELLS, "note-diagram__small")
-    + svgFor(rows, CELL.large, Infinity, "note-diagram__large")
-    + "</div></div>";
+  // The column count goes out as a custom property because the stylesheet is
+  // what turns cells into pixels: it needs to know how many to multiply by,
+  // and COLUMNS is named here and nowhere else.
+  return `<div class="note-diagram" aria-hidden="true" style="--diagram-columns:${COLUMNS}">`
+    + `<div class="note-diagram__drift">${svgs}</div></div>`;
 }
 
-/* The drawing's path data on its own, for the Open Graph card.
+/* The drawing for the Open Graph card, as a list of subpaths in pixels.
 
-   The card is built by Satori, which takes an element tree rather than a
-   string of HTML, so it wants the `d` and nothing round it. fill, stroke and
-   stroke-width are the card's to set: there is no stylesheet behind a card
-   the way diagram.css sits behind the page.
+   Satori wants an element tree rather than a string of HTML, and it does not
+   render a path of several subpaths the way a browser does — handed one it
+   draws a row of boxes. So the card gets the subpaths and makes an element
+   of each.
 
-   The box is given rather than derived, because the card clips the drawing
-   where the viewport clips it on the page. Rows and cells past that box are
-   dropped rather than drawn outside it: they would look the same and cost
-   bytes. */
-function diagramPath(rows, side, width, height) {
-  const visible = rows.slice(0, Math.ceil(height / side));
-  if (visible.length === 0) return "";
-  const maxCells = Math.ceil(width / side);
-  return visible
-    .map((cells, r) =>
-      cells
-        .slice(0, maxCells)
-        .map((words, c) => cellPath(c, r, side, trianglesFor(words, side)))
-        .join("")
-    )
-    .join("");
+   The card has no stylesheet to scale twelfths up or to space the runs, so
+   it is given its cell and its gap and gets whole pixels back. Rows past the
+   card's height are dropped: a card shows the top of a note, and the last row
+   runs off the bottom edge the way the drawing runs off the right. */
+function diagramGeometry(rows, cell, gap, height) {
+  const parts = [];
+  let top = 0;
+  for (const run of runsOf(rows)) {
+    if (top >= height) break;
+    parts.push(...runPath(run, cell, top));
+    top += run.rows.length * cell + gap;
+  }
+  return parts;
 }
 
-module.exports = {
-  noteDiagram, rowsFromHtml, svgFor, diagramPath, CELL, TRIANGLE_LIMIT, MAX_SMALL_CELLS,
-};
+module.exports = { noteDiagram, rowsFromHtml, diagramGeometry, COLUMNS, SUB };

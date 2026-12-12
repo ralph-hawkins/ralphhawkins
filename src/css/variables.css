@@ -24,22 +24,30 @@
 
   /* The structure drawing behind a week note — see src/css/diagram.css.
 
-     The stroke is --color-text-secondary at a quarter strength over
+     The stroke is --color-text-secondary at 15% strength over
      --color-background, worked out once and written flat: a colour function
      in a custom property that a browser does not understand fails late, and
      stroke would fall back to black. Flat rather than translucent for a
      second reason as well, in diagram.css.
 
-     1.43:1 against the background, so it is a mark and never carries meaning
-     on its own — the drawing is aria-hidden and says nothing the colophon
-     does not. Body text over it still measures 11.64:1.
+     It was a quarter strength, #c4c8cc, until the drawing was rebuilt. That
+     failed WCAG 2.2 AA where a gutter figure crossed it: #505a5f on #c4c8cc
+     is 4.20:1 against a 4.5:1 floor. It was accepted then because a stroke
+     is a 1px line rather than a field. At 15% it passes outright, 4.89:1,
+     and the drawing reads lighter, which is what it is for.
 
-     The two display values are the switch between the drawing's two sizes.
-     They are tokens rather than a second media query so the site still
-     declares its one breakpoint once, below. */
-  --diagram-stroke: #c4c8cc;
-  --diagram-small-display: block;
-  --diagram-large-display: none;
+     1.23:1 against the background, so it is a mark and never carries meaning
+     on its own — the drawing is aria-hidden and says nothing the colophon
+     does not. Body text over it measures 13.55:1.
+
+     The cell is the drawing's one measurement, and the build does not know
+     it: note-diagram.js draws in twelfths of a cell and this scales them.
+     Four half lines here and six at the step below — in each case the
+     largest that lets all six columns fit the narrowest viewport that step
+     has to serve. 6 × 52 is 312px inside a 320px phone; five half lines
+     would be 390px and overflow. */
+  --diagram-stroke: #d4d7da;
+  --diagram-cell: calc(4 * var(--space-half-line));
 
   /* Motion. --duration-small is for something the reader is pointing at;
      --duration-large for the page changing underneath them, which is the
@@ -139,10 +147,10 @@
      vertical gap on the site is a whole number of body lines.
      --space-half-line is exactly half of it, used by the notes list's rows.
 
-     MUST MATCH CELL in src/_11ty/note-diagram.js. A cell of the structure
-     drawing is four of these — 104px here and 128px at the step below — and
-     the build draws that geometry in whole pixels, so it cannot read the
-     value from here. There is a matching note beside it. */
+     --diagram-cell is a multiple of --space-half-line, so the structure
+     drawing sits on the same lattice as the leadings. The build no longer
+     holds a copy of it: it draws in twelfths of a cell and this sets how
+     long a cell is. */
   --font-size-body: 1.125rem;
   --line-height-body: 1.625rem;
   --space-line: 1.625rem;
@@ -365,9 +373,10 @@
        it does on a phone. Measured, like the value in :root. */
     --arrival-scroll: 256px;
 
-    /* The large drawing from here up; see --diagram-stroke in :root. */
-    --diagram-small-display: none;
-    --diagram-large-display: block;
+    /* 96px, against 52 below. Six half lines is the largest that lets all
+       six columns fit at 600px itself, which is the narrowest viewport this
+       step serves: 6 × 96 is 576px. Seven would be 672 and overflow. */
+    --diagram-cell: calc(6 * var(--space-half-line));
 
     /* Measured again at this step, for the same reasons as in :root. */
     --number-drop-body: 0.375rem;

@@ -1,11 +1,15 @@
 /* THE STRUCTURE DRAWING BEHIND A WEEK NOTE
 
-   Rows of square cells in pale grey outlines, built by
-   src/_11ty/note-diagram.js: one row per section, one cell per block of
-   writing, one triangle in a cell per twelve words. It is behind the type and
-   takes no space in the layout, so it changes nothing the reader is reading.
+   A grid of square cells in a pale tint, six across, built by
+   src/_11ty/note-diagram.js: one row per paragraph, one cell per sentence,
+   and in each cell a right-angled triangle hatched according to how long that
+   sentence is. It is behind the type and takes no space in the layout, so it
+   changes nothing the reader is reading.
 
-   Week notes only. The notes list, the gallery and the 404 have no sections
+   The build draws in twelfths of a cell and this file says how long a cell
+   is, so the size is written once — see --diagram-cell in variables.css.
+
+   Week notes only. The notes list, the gallery and the 404 have no writing
    to draw. */
 
 /* The two things that put the drawing behind everything else.
@@ -76,23 +80,46 @@
    drawing behind its own digits. That is for the figures sliding over each
    other, not for the drawing. The two marks that do not stick, the post date
    and the footnote numbers, have no cover and the drawing shows through
-   them: at #505a5f on a #c4c8cc stroke that is 4.20:1 against a 4.5:1 floor,
-   accepted because the stroke is a 1px line rather than a field. */
+   them: #505a5f on the tint is 4.89:1, over the 4.5:1 floor, where the
+   quarter-strength stroke this replaced was 4.20:1 and under it.
+
+   WIDTH, AND WHY THE SVG CARRIES NO SIZE OF ITS OWN
+   The build emits a viewBox and nothing else, so the drawing's shape is in
+   the file and its size is here. --diagram-columns comes in on the wrapper,
+   from the build, so the column count is named in one place. height: auto
+   lets the viewBox's own ratio set the height, which is what keeps a cell
+   square at both steps.
+
+   display: block because these are several elements stacked: inline SVGs
+   would take a line box each and the gaps between runs would be the leading
+   rather than the margin below.
+
+   overflow: visible because a stroke is centred on the line it draws, so
+   half of the outermost one falls outside the viewBox, and an SVG clips to
+   its viewport by default.
+
+   The half pixel is in CSS pixels, on the element, not in the path. A 1px
+   line is only crisp when its middle sits on a half pixel, and half a user
+   unit is a different length at the two cell sizes. */
 .note-diagram svg {
+  display: block;
   margin-left: max(0px, (100% - var(--content-width)) / 2);
+  width: calc(var(--diagram-columns) * var(--diagram-cell));
+  height: auto;
+  overflow: visible;
+  transform: translate(0.5px, 0.5px);
 }
 
-/* One drawing per cell size, because 104 and 128 are both whole numbers of
-   pixels and nothing in between is: scaling one to the other would land every
-   stroke on a fraction. The switch is a token rather than a second media
-   query, so the site still declares its one breakpoint once, in
-   variables.css. */
-.note-diagram__small {
-  display: var(--diagram-small-display);
-}
+/* The gap a subheading leaves. One run of touching rows is one SVG, so the
+   gap between sections is the margin between two of them.
 
-.note-diagram__large {
-  display: var(--diagram-large-display);
+   It is here rather than in the geometry because it has to be one baseline
+   unit at both steps, and a baseline unit is a sixth of a 96px cell and a
+   quarter of a 52px one — no single fraction of a cell is one unit at both.
+   As a margin it is simply the token, 16px and 13px, and every row below it
+   stays on the lattice. */
+.note-diagram svg + svg {
+  margin-top: var(--space-half-line);
 }
 
 /* Outlines only, at the width of every other line on the site. Square joins,
@@ -107,6 +134,10 @@
   stroke: var(--diagram-stroke);
   stroke-width: var(--hairline-width);
   stroke-linejoin: miter;
+  /* The stroke is measured in screen pixels rather than user units, so one
+     geometry drawn at 52px and at 96px gives a 1px line at both. Without it
+     the width would scale with the cell. */
+  vector-effect: non-scaling-stroke;
 }
 
 /* THE DRIFT

@@ -15,7 +15,7 @@ const { fontMetrics } = require("./font-metrics.js");
 // so a card and the page it links to cannot disagree about either.
 const { postVersion } = require("./post-versions.js");
 const { dateNumeric } = require("./filters/date-filters.js");
-const { rowsFromHtml, diagramPath, CELL } = require("./note-diagram.js");
+const { rowsFromHtml, diagramGeometry } = require("./note-diagram.js");
 
 const WIDTH = 1200;
 const HEIGHT = 630;
@@ -143,15 +143,32 @@ const INK_BOTTOM = HEIGHT - CARD_MARGIN;
 // anchored to the page margin and cut by the viewport. So the margin holds on
 // two sides and the drawing bleeds past the other two.
 //
-// The cell is 128px, the page's own desktop cell, rather than a size fitted to
-// each card. A drawing scaled per post would make every card's cell a
-// different size and the set would stop looking like a set — the same argument
-// that fixes the gutter furniture at 40px.
+// The cell is one size for every card, rather than fitted to each post. A
+// drawing scaled per post would make every card's cell a different size and
+// the set would stop looking like a set — the same argument that fixes the
+// gutter furniture at 40px.
+//
+// 192px is twelve of the card's 16px baselines and twice the page's desktop
+// cell, so the title's lines and the drawing's cell edges share one lattice.
+// Six cells is 1,152px against the 1,140px of drawing area, which is what
+// makes the drawing bleed past the right edge the way it does on the page.
+// It is also a whole number of twelfths, so every leg of every fan lands on
+// a whole pixel here as it does on the page.
+const DIAGRAM_CELL = 192;
+
+// The gap a subheading leaves, as on the page: one baseline unit. The page
+// gets it from the stylesheet; a card has none, so it is passed in.
+const DIAGRAM_GAP = BASELINE;
 const DIAGRAM_X = CARD_MARGIN;
 const DIAGRAM_Y = CARD_MARGIN;
 const DIAGRAM_W = WIDTH - CARD_MARGIN;
 const DIAGRAM_H = HEIGHT - CARD_MARGIN;
-const DIAGRAM_STROKE = "#c4c8cc";
+// The same tint as the page, --diagram-stroke in variables.css. It is
+// --color-text-secondary at 15% strength over the background. A quarter
+// strength, #c4c8cc, failed WCAG 2.2 AA where the gutter's figures cross
+// it: FURNITURE_COLOR on it is 4.20:1 against a 4.5:1 floor, where on this
+// it is 4.89:1. The title is black on it either way, at 13.55:1.
+const DIAGRAM_STROKE = "#d4d7da";
 
 // THE GUTTER
 // ---------------------------------------------------------------------------
@@ -412,7 +429,7 @@ function foreground({ title, date, number, diagram }) {
         // The drawing first, because tree order is paint order in Satori as it
         // is in a browser and everything else goes over it. It is the one
         // thing on the card that does overlap: the title sits on top of it,
-        // black on a #c4c8cc stroke, which measures 11.64:1.
+        // black on the DIAGRAM_STROKE tint, which measures 13.55:1.
         //
         // An SVG element in the tree, not an <img> holding the drawing as a
         // data URI. Satori renders both, but Sharp will not rasterise an SVG
@@ -427,18 +444,20 @@ function foreground({ title, date, number, diagram }) {
             height: DIAGRAM_H,
             viewBox: `0 0 ${DIAGRAM_W} ${DIAGRAM_H}`,
             style: { position: "absolute", left: DIAGRAM_X, top: DIAGRAM_Y },
-            children: {
+            // One element per subpath. Satori does not render a path of
+            // several subpaths the way a browser does — handed one it draws
+            // a row of boxes. The half-pixel shift keeps the 1px strokes on
+            // the pixel grid, exactly as on the page.
+            children: diagram.map((d) => ({
               type: "path",
               props: {
-                // Keeps every number in the path an integer, so the 1px
-                // strokes land on the pixel grid, exactly as on the page.
                 transform: "translate(.5 .5)",
-                d: diagram,
+                d,
                 fill: "none",
                 stroke: DIAGRAM_STROKE,
                 strokeWidth: 1,
               },
-            },
+            })),
           },
         }] : []),
         // The date, then the number, then the title — tree order, which is
@@ -581,7 +600,8 @@ function diagramFor(siteDir, post) {
     return null;
   }
   const rows = rowsFromHtml(fs.readFileSync(page, "utf8"));
-  return diagramPath(rows, CELL.large, DIAGRAM_W, DIAGRAM_H) || null;
+  const drawing = diagramGeometry(rows, DIAGRAM_CELL, DIAGRAM_GAP, DIAGRAM_H);
+  return drawing.length ? drawing : null;
 }
 
 async function generateOgImages(outputDir, siteDir) {
