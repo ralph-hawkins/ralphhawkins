@@ -46,6 +46,6 @@ She confirms I have uveitis again. I’m prescribed drugs and follow‑up appoin
 
 Soon after the appointment I get a link to MyChart, Epic’s patient app. I download it and can see my appointments from today and instructions for the medication I’ve been prescribed. Neither today’s appointments nor my prescriptions are in my NHS app.
 
-The NHS is free at the point of use, but finding out how to get there can be expensive. For lots of people the cost is more than they can afford. The system has so many parts, and none of them can keep track of how the others operate.
+The NHS is free at the point of use, but finding out how to get there and waiting to be seen can be expensive. For lots of people the cost is more than they can afford. The system has so many parts, and none of them can keep track of how the others operate.
 
 Everything I read says uveitis needs quick treatment. When I spoke to a clinician the first time round, they said I’d have nothing to worry about because I caught it in days and many people wait months. If I didn’t have a wife who is proactive about this, I’d have waited a lot longer. But when I decide to act, the blockers in the system are all things I can overcome.
