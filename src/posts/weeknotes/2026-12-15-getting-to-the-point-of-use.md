@@ -1,6 +1,6 @@
 ---
 title: Getting to the point of use
-description: The cost of finding your way.
+description: The cost of complex systems.
 date: 2026-12-15
 ---
 
