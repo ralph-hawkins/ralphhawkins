@@ -79,9 +79,9 @@ h4, h5, h6 {
 }
 
 /* Heading numbers. Every heading in a week note carries its number in the
-   left margin, in one column: the week note number beside the title, the
-   section number beside an h2, its own part beside an h3. The margin is
-   measured from them — see --page-margin-left.
+   gutter, in one column: the week note number beside the title, the section
+   number beside an h2, its own part beside an h3. The gutter is the columns
+   the text is inset by — see --grid-indent in variables.css.
 
    The section figures are sticky, so one stays in the gutter while its
    section is on screen and the next slides over it. That is why the build
@@ -150,98 +150,6 @@ h4, h5, h6 {
   margin-top: calc(var(--number-drop-h2) - var(--number-drop-h3));
 }
 
-/* The week note figure, parked a line above the section pair, so the gutter
-   reads as one address:
-
-       21.10      the week note
-       03.04      the section and its sub-section
-
-   A div of its own, emitted by post-poster.njk, not generated content on the
-   h1: a sticky element only holds while its containing block is on screen,
-   and the title's box is 136px tall. As a sibling of .poster its containing
-   block is the text column, so it holds for the whole post.
-
-   It takes no space in the flow — the drop plus one line, cancelled by the
-   bottom margin. It needs no top margin because the h1 has none, so the
-   column's content top is the title's top.
-
-   The negative top parks the digits rather than the box. The title's
-   baseline is 40px below its box top at 1440 against the section's 25, so
-   parking the box at zero would hang the number 15px lower. The box top goes
-   above the viewport; background-clip keeps the background on the digits.
-
-   --z-note-number keeps it above both section figures, which come later in
-   the document and would otherwise paint over it as they scroll past.
-
-   A preview draft has no number and no element, rather than an empty slot. */
-.note-number {
-  position: sticky;
-  top: calc(var(--number-drop-h2) - var(--number-drop-h1));
-  z-index: var(--z-note-number);
-  width: var(--heading-number-width);
-  margin-left: calc(-1 * (var(--heading-number-width) + var(--heading-number-gap)));
-  padding-top: var(--number-drop-h1);
-  margin-bottom: calc(-1 * (var(--number-drop-h1) + var(--line-height-small)));
-  background: var(--color-background);
-  background-clip: content-box;
-  font-size: var(--font-size-small);
-  line-height: var(--line-height-small);
-  font-weight: 400;
-  color: var(--color-text-secondary);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-/* `/ ""` is empty alternative text: the digits are drawn but not announced.
-   The number is real text in the colophon's Week note row.
-
-   Declared twice, and the first is the fallback. A browser that does not
-   understand the syntax discards the whole declaration rather than just the
-   alt text, which would empty the gutter. Writing the plain form first means
-   it keeps the number and loses only the silencing. Every content value on
-   the site that carries alt text is written this way. */
-.note-number::before {
-  content: attr(data-number);
-  content: attr(data-number) / "";
-}
-
-/* The post date, above the title on the gutter's left edge, set like the
-   figures it lines up with.
-
-   Not sticky, which is the difference between it and the rest of that
-   column: the number stays with the reader for the whole post, the date
-   belongs to the title and scrolls away with it.
-
-   margin-top: 0 is load-bearing. The site has no global margin reset, so a
-   <p> otherwise keeps the browser's margin-block-start: 1em and the gap from
-   the rule would not be main > hr's alone.
-
-   tabular-nums because Volksans' default figures are proportional, so
-   without it the date would not line up under the number.
-
-   The small size in a body line box, where the gutter figures beside it take
-   the small leading as well. The date is the one of them that is in the flow,
-   so its height has to be a whole body line or everything under it — the
-   title included — sits off the grid. Nothing about how it looks changes.
-
-   No background, where the figures below it have one. The structure drawing
-   runs under the gutter and shows through behind the date, which is the
-   intent: a cover would punch a hole in the drawing the width of the digits.
-   It costs no contrast. #505a5f on the stroke is 4.89:1, over the 4.5:1
-   floor, which is why the tint was lightened when the drawing was rebuilt:
-   the gutter's uncovered marks are the reason it has to clear that floor at
-   all. See --diagram-stroke in variables.css. */
-.note-date {
-  margin-top: 0;
-  margin-bottom: var(--space-line);
-  margin-left: calc(-1 * (var(--heading-number-width) + var(--heading-number-gap)));
-  font-size: var(--font-size-small);
-  line-height: var(--line-height-body);
-  font-weight: 400;
-  color: var(--color-text-secondary);
-  font-variant-numeric: tabular-nums;
-}
-
 /* The section figures: a block at the top of each section, pulled into the
    left margin and stuck while its section is on screen.
 
@@ -268,7 +176,11 @@ h4, h5, h6 {
   padding-top: var(--number-drop-h2);
   margin-bottom: calc(-1 * (var(--number-drop-h2) + var(--line-height-small)));
   margin-left: calc(-1 * (var(--heading-number-width) + var(--heading-number-gap)));
-  background: var(--color-background);
+  background: var(--color-tint-fallback);
+  /* The slot's left edge is set by --heading-number-width below 832px, which
+     measures it from the digits. At 832px it starts at the left edge of the
+     third column instead, so the figures sit on the grid rather than beside
+     it. See the overriding rule in layout.css. */
   background-clip: content-box;
   font-size: var(--font-size-small);
   line-height: var(--line-height-small);
@@ -330,8 +242,42 @@ h4, h5, h6 {
   margin-block: 0;
 }
 
-/* Display type: a post's title and the notes list's and 404's page heading.
-   One size at each of the two steps, not solved per title.
+/* The label above a page title: what the page is, and the facts that place
+   it — the week note's number and date, the count and span of a listing.
+
+   14px at every width, where --font-size-small steps to 16px at 600px. The
+   line is a body line, so the label takes exactly one line of the writing's
+   rhythm and the title below it stays on the grid.
+
+   No margin either side, like .label above and for the same reason: a label
+   sits directly on the thing it labels. The gap above it is main > hr's own.
+
+   <b> is the number and nothing else. It is stylistic rather than important,
+   which is what <b> means, and 600 keeps the site to two weights.
+
+   tabular-nums because Volksans' figures are proportional by default. */
+.page-label {
+  font-size: var(--font-size-label);
+  line-height: var(--line-height-body);
+  font-weight: 400;
+  margin-block: 0;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.page-label b {
+  font-weight: 600;
+}
+
+/* The page title: a post's, the notes list's, the gallery's and the 404's.
+   One size at each of the three steps, not solved per title.
+
+   The Light face, which is used here and nowhere else. Every other heading on
+   the site is 600, so the title is the one place the type goes the other way.
+
+   No max-width. The title fills the column area and wraps; it is never made
+   smaller to fit, which is what the grid asks for and is why --title-max-width
+   and --content-width are both gone.
 
    Ragged right, no text-wrap: balance. Balance moves words between lines to
    even their lengths; the title breaks where the measure runs out, and that
@@ -339,22 +285,31 @@ h4, h5, h6 {
 
    Tracking is in em, which is the one place the no-em rule does not apply:
    tracking is a fraction of the size by definition, so a fixed length would
-   be right at one step and wrong at the other. */
+   be right at one step and wrong at the next. */
 .poster__title,
 .page-title {
+  font-weight: var(--font-weight-title);
   letter-spacing: var(--letter-spacing-title);
-  max-width: var(--title-max-width);
 
-  /* All four are load-bearing. body sets overflow-wrap: anywhere as a net for
-     unbreakable strings such as a long URL, and at this size that net catches
-     ordinary words — it would cut "communication" mid-character rather than
-     move it to the next line. Measured across every title, that thirteen
-     character word is the longest and sets 280px of a 335px column at 44px,
-     so nothing overflows and the net never fires. Hyphens stay manual for the
-     same reason: there is nothing to rescue. */
-  hyphens: manual;
-  -webkit-hyphens: manual;
-  overflow-wrap: normal;
+  /* The title fills the column area and wraps. It is never made smaller to
+     fit, so at 128px and 64px a single word can be wider than a narrow
+     screen and the title needs a way to break one.
+
+     hyphens: auto breaks a word where English allows and prints a hyphen at
+     the break. overflow-wrap: break-word catches what is left — no
+     dictionary holds "provocagram" or "NHSE" — and it only fires when a
+     word cannot fit a line of its own, so an ordinary word is still moved
+     to the next line rather than cut.
+
+     Both are needed. Hyphenation alone leaves those two words overrunning;
+     breaking alone cuts "communication" mid-character with no hyphen, which
+     is what this rule used to switch off.
+
+     word-break stays normal: a word is broken because it does not fit, never
+     because the line happens to end there. */
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  overflow-wrap: break-word;
   word-break: normal;
   text-wrap: wrap;
 }
@@ -394,9 +349,10 @@ li {
    each bullet. Nothing else in the writing could do that.
 
    One declaration to put it back, if a list ever reads as too solid:
-   margin-top: var(--space-eighth-line). The footer's lists and the notes
-   list keep theirs — neither is in the writing, and the footer's gap is what
-   holds its links apart as tap targets.
+   margin-top: var(--space-eighth-line). The footer's links lost theirs for
+   the same reason when the grid was checked end to end, so nothing on the
+   site uses that token now; the notes list keeps half a line, which is a
+   whole unit.
 
    The bottom margin comes off, so the gap to the next paragraph is the list's
    own full line rather than that plus half of one. */
@@ -461,4 +417,24 @@ blockquote::before {
 /* The closing mark runs on from the last line of the quote. */
 blockquote > p:last-of-type::after {
   content: "\201D";
+}
+
+/* The gutter figures cover the tint, not the page background.
+
+   Each figure paints a block of the page behind its own digits, so that one
+   figure hides the one it slides over. That block has to be whatever the band
+   behind it is painting, or it reads as a pale smudge on the tint — which is
+   what it was until the tint arrived, when the band and the page were the
+   same colour.
+
+   Declared the same way round as the band in layout.css, and for the same
+   reason: oklch() fails at computed-value time in a browser that does not
+   know it, and that lands on transparent rather than on the declaration
+   above. Transparent would be the right colour and the wrong behaviour — the
+   figures would stop covering each other. */
+@supports (color: oklch(91% 0.045 236)) {
+  .post-content .note-section::before,
+  .post-content .note-subsection::before {
+    background: var(--color-tint);
+  }
 }

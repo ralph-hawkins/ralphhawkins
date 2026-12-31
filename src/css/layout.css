@@ -1,16 +1,139 @@
-/* The text column. --content-width caps .container including its padding, so
-   the column is exactly 700px wherever the viewport reaches the cap.
+/* THE PAGE SHELL
 
-   The margins are asymmetric below 600px, because the left one carries the
-   number gutter, and equal above it, which centres the column. See
-   variables.css for how both are measured. */
+   Each of the three regions is a grid of three tracks: the left margin, the
+   column area, and whatever is left on the right. A rule spans all three and
+   so reaches the viewport edge with no 100vw arithmetic, which would add the
+   scrollbar's width; everything else sits in the middle track.
+
+   The tint is not painted here. It is on body, so it fills the page edge to
+   edge and the margins with it. See base.css.
+
+   The left margin is rounded down to a whole pixel and the right track takes
+   the odd one, so no margin lands on a half pixel. Centring with
+   justify-content or auto margins does land on one — measured at 1023px, 31.5
+   either side where this gives 31 and 32.
+
+   --grid-width must only ever be read on the element that declares it. It
+   holds a percentage, and a custom property is substituted as tokens, so a
+   descendant reading it would resolve that percentage against its own width
+   and get a different answer — the same trap --content-width's comment
+   describes about ch. @property with inherits: false is what stops that
+   happening by accident: a descendant sees nothing rather than the wrong
+   number. */
+@property --grid-width {
+  syntax: "*";
+  inherits: false;
+}
+
+header,
+main,
+footer {
+  /* The column area: the page less one unit of margin each side, rounded down
+     to a whole number of columns, and capped so the columns stop growing.
+     The cap is twelve five-unit columns, which only the twelve-column grid
+     can reach — seven columns never exceed it before 832px. */
+  --grid-width: min(
+    calc(12 * 5 * var(--space-half-line)),
+    round(down,
+          calc(100% - 2 * var(--space-half-line)),
+          calc(var(--grid-columns) * var(--space-half-line)))
+  );
+
+  display: grid;
+  grid-template-columns:
+    round(down, calc((100% - var(--grid-width)) / 2), 1px)
+    var(--grid-width)
+    1fr;
+}
+
+/* A rule reaches both edges by spanning every track. */
+header > hr,
+main > hr,
+footer > hr {
+  grid-column: 1 / -1;
+}
+
+/* The content band: the column area. Everything the reader sees sits in it,
+   and only the rules reach past it.
+
+   No rule carries a vertical margin. The gap under a rule belongs to the band
+   that follows it, as padding, so the gap can be measured from the rule's own
+   top and the rule's pixel is counted into the rhythm rather than added to
+   it. That was first needed to keep the tint unbroken; the tint fills the
+   page now, but the measurement is still the reason.
+
+   In the header and the footer the band is the .container that was already
+   there; main needs one of its own, because its rule has to stay outside it
+   and span the page. */
+header > .container,
+footer > .container,
+main > .page-band {
+  grid-column: 2;
+}
+
 .container {
   position: relative;
-  max-width: var(--content-width);
-  margin: 0 auto;
-  padding-right: var(--page-margin-right);
-  padding-left: var(--page-margin-left);
-  width: 100%;
+}
+
+/* The writing sits in the text column: the last nine of twelve, so the first
+   three are free for the colophon and the figures in the gutter, and the last
+   six of seven below 832px, which leaves one column for them.
+
+   The indent is on these blocks and not on .container, because the page
+   opening — the label and the title — spans the whole column area and the
+   title has to fill it. Putting it on the container and taking it off again
+   here cannot work: --grid-indent is a percentage, so on an element already
+   inside the indent it would resolve against the narrowed width and give
+   back the wrong number.
+
+   --grid-indent is a percentage of the band wherever there are columns to
+   count. The band is exactly the column area, so a twelfth of its own width
+   is one column, which keeps the gutter a column of the grid without any
+   token having to hold a length a descendant could misread. Each of these is
+   a child of .container, so that is the width the percentage resolves
+   against. */
+main .poster__standfirst,
+main .post-content,
+main .post-list-hierarchical,
+main .gallery,
+main .container > p:not(.page-label) {
+  margin-left: var(--grid-indent);
+}
+
+/* Nothing in the text column may declare `width: 100%`. The indent above is a
+   margin, so a block already fills what is left of the container; 100% is the
+   container's whole width and overflows by exactly the indent. .gallery had
+   one and lost it. */
+
+/* The running head starts at the first column and spans nine of twelve, so it
+   reads across the page rather than sitting in the text column with the
+   writing. Nothing below 832px, where there is no column to give back. */
+header > .container {
+  padding-right: var(--header-indent-right);
+}
+
+/* The section figures line up with the third column rather than hanging at
+   the width of their own digits, which is what the number gutter is for now
+   there is a grid to hang them on. The writing is nine of the twelve
+   columns, so one column is a ninth of it. The slot keeps its measured
+   width: it is the box that moves, not the figures inside it, which still
+   abut so that “03” and “.01” read as one number. */
+@media (min-width: 832px) {
+  .post-content .note-section::before,
+  .post-content .note-subsection::before {
+    margin-left: calc(-100% / 9);
+  }
+
+  /* The notes list spans all twelve columns at this width and places its own
+     parts: the year at the fourth column, the month in the first three, the
+     notes in the last nine. See .post-list in components.css.
+
+     The gallery does the same: the number and the date in the first three
+     columns, everything else in the last nine. See gallery.css. */
+  main .post-list-hierarchical,
+  main .gallery {
+    margin-left: 0;
+  }
 }
 
 /* Keep the class name: excerpt.js matches the literal string
@@ -67,13 +190,12 @@ main {
      clip would silently crop whatever overflows next — and would break the
      sticky gutter figures.
 
-     No top padding: the rule below is main's first child and carries the gap
-     under it. On a week note it also takes isolation: isolate, so the
-     structure drawing can paint behind the rule — see src/css/diagram.css. The bottom padding is the gap from the last thing on the page
-     to the footer's rule, and is here rather than on the colophon because
-     every page wants it. */
+     No padding at all. The gaps the rule and the foot of the page used to
+     carry are on .page-band now, so they sit inside the tint; see the band
+     above. The second row is 1fr so the band fills main on a page too short
+     to reach the bottom of the screen, which keeps the tint unbroken. */
   min-height: 100vh;
-  padding: 0 0 calc(4 * var(--space-line));
+  grid-template-rows: auto 1fr;
 }
 
 /* The rule under the running head, written in base.njk, on every page. It is
@@ -90,12 +212,18 @@ main {
    structure drawing starts at this rule and offsets itself by the same six
    lines.
 
-   The rule's own width comes off the margin, so the six lines are measured
-   from the top of the rule rather than from under it and the content below
-   starts on the baseline grid. Without that every page would be a pixel off
-   it for ever. */
-main > hr {
-  margin: 0 0 calc(var(--space-below-rule) - var(--hairline-width));
+   The rule's own width comes off the gap, so the six lines are measured from
+   the top of the rule rather than from under it and the content below starts
+   on the baseline grid. Without that every page would be a pixel off it for
+   ever.
+
+   The gap is the band's padding rather than this rule's margin, so that the
+   six lines are tinted. Four lines at the foot of the page for the same
+   reason: the gap from the last thing on the page to the footer's rule is
+   every page's, so it belongs to the band rather than to the colophon. */
+main > .page-band {
+  padding-top: calc(var(--space-below-rule) - var(--hairline-width));
+  padding-bottom: calc(4 * var(--space-line));
 }
 
 .figure {

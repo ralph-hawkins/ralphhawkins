@@ -4,54 +4,65 @@
   <div class="container">
   {% if isGalleryPage %}
     {# The gallery has no prev/next, so it links to the latest note instead. #}
-    <h2 class="label">Week notes</h2>
-    {% set latestPost = collections.publicWeeknotes | reverse | first %}
-    {% if latestPost %}
-      <ul>
-        <li><a href="{{ latestPost.url }}">Latest week note – {{ latestPost.data.title }}</a></li>
-        <li><a href="/notes-list/">All week notes</a></li>
-        <li><a href="/feed.xml">Subscribe by RSS</a></li>
-      </ul>
-    {% endif %}
+    {#- Each section is a group of its own: above 832px the label sits in the
+       first three columns and the links in the last nine, and below it the
+       label sits above them. -#}
+    <div class="footer-group">
+      <h2 class="label">Week notes</h2>
+      {% set latestPost = collections.publicWeeknotes | reverse | first %}
+      {% if latestPost %}
+        <ul>
+          <li><a href="{{ latestPost.url }}">Latest week note – {{ latestPost.data.title }}</a></li>
+          <li><a href="/notes-list/">All week notes</a></li>
+          <li><a href="/feed.xml">Subscribe by RSS</a></li>
+        </ul>
+      {% endif %}
+    </div>
   {% else %}
     {# Every other page gets prev/next navigation. #}
     {% set previousPost = collections.publicWeeknotes | getPrevPost(page) %}
     {% set nextPost = collections.publicWeeknotes | getNextPost(page) %}
 
     {% if previousPost or nextPost %}
-      <h2 class="label">More week notes</h2>
-      <nav aria-label="Post navigation" class="post-nav">
-        {% if previousPost %}
-          <p class="post-nav-link post-nav-prev">
-            <a href="{{ previousPost.url }}">{{ previousPost.data.title }}</a>
-          </p>
-        {% endif %}
-        {% if nextPost %}
-          <p class="post-nav-link post-nav-next">
-            <a href="{{ nextPost.url }}">{{ nextPost.data.title }}</a>
-          </p>
-        {% endif %}
-        <p class="post-nav-all"><a href="/notes-list/">All week notes</a></p>
-      </nav>
+      <div class="footer-group">
+        <h2 class="label">More week notes</h2>
+        <nav aria-label="Post navigation" class="post-nav">
+          {% if previousPost %}
+            <p class="post-nav-link post-nav-prev">
+              <a href="{{ previousPost.url }}">{{ previousPost.data.title }}</a>
+            </p>
+          {% endif %}
+          {% if nextPost %}
+            <p class="post-nav-link post-nav-next">
+              <a href="{{ nextPost.url }}">{{ nextPost.data.title }}</a>
+            </p>
+          {% endif %}
+          <p class="post-nav-all"><a href="/notes-list/">All week notes</a></p>
+        </nav>
+      </div>
     {% endif %}
   {% endif %}
   {% if not isGalleryPage %}
-    <h2 class="label">Other</h2>
-    <ul>
-      <li><a href="/graphic-design/">Graphic design</a></li>
-      <li><a href="/feed.xml">Subscribe by RSS</a></li>
-    </ul>
+    <div class="footer-group">
+      <h2 class="label">Other</h2>
+      <ul>
+        <li><a href="/graphic-design/">Graphic design</a></li>
+        <li><a href="/feed.xml">Subscribe by RSS</a></li>
+      </ul>
+    </div>
   {% endif %}
   </div>
 
   <hr>
 
   <div class="container">
-    <h2 class="label">Contact me</h2>
-    <ul>
-      <li><a href="mailto:info@ralphhawkins.co.uk">info@ralphhawkins.co.uk</a></li>
-      <li><a href="https://bsky.app/profile/ralphhawkins.bsky.social">Bluesky</a></li>
-      <li><a href="https://www.linkedin.com/in/ralph-hawkins-624ba893/">LinkedIn</a></li>
-    </ul>
+    <div class="footer-group">
+      <h2 class="label">Contact me</h2>
+      <ul>
+        <li><a href="mailto:info@ralphhawkins.co.uk">info@ralphhawkins.co.uk</a></li>
+        <li><a href="https://bsky.app/profile/ralphhawkins.bsky.social">Bluesky</a></li>
+        <li><a href="https://www.linkedin.com/in/ralph-hawkins-624ba893/">LinkedIn</a></li>
+      </ul>
+    </div>
   </div>
 </footer>

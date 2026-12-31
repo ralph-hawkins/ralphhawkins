@@ -3,8 +3,26 @@
    the same shape otherwise — running head, full-width rule, then what the
    page is about. -#}
 {%- set isWeeknote = tags and 'weeknotes' in tags -%}
+{#- The page's tint, from a date. A week note takes its own; the gallery takes
+   its latest project's; everything else — the notes list, the 404, the
+   homepage stub — takes the latest week note's, so the site's furniture is
+   whatever colour the site is at the moment.
+
+   A week note uses the same git-derived published date the colophon prints,
+   falling back to the front matter as the poster does, so a post's date and
+   its colour cannot disagree. See src/_11ty/tint.js for the formula. -#}
+{%- if isWeeknote -%}
+  {%- set tintDate = (page.inputPath | postVersion).published or page.date -%}
+{%- elif page.url == '/graphic-design/' -%}
+  {%- set tintDate = (collections.gallery | first).date -%}
+{%- else -%}
+  {%- set tintDate = (collections.publicWeeknotes | reverse | first).date -%}
+{%- endif -%}
 <!DOCTYPE html>
-<html lang="en">
+{#- The two values go on <html> because that is :root, where the rest of the
+   tint's tokens are declared. --color-tint-fallback is only read by a browser
+   with no oklch(). -#}
+<html lang="en" style="--tint-turn: {{ tintDate | tintTurn }}; --color-tint-fallback: {{ tintDate | tintHex }}">
 <head>
     {% include "head-common.njk" %}
     {#- Opens the page at the foot of the running head. Not when / has
@@ -62,29 +80,30 @@
        stay inside main, because auto-scroll.js scrolls to main's top edge.
        See main > hr in layout.css for the gap below it. -#}
     <hr>
-    {%- if isWeeknote %}
-    {#- The article wraps the poster as well as the body copy, so the h1 stays
-       inside the article it titles. It ends where the writing ends: the
-       colophon follows it rather than sitting inside, which is both the
-       better reading of the markup and what gives the structure drawing a
-       bottom edge — see src/css/diagram.css. -#}
-    <article>
-      {#- The structure drawing: rows of cells made from this note's own
-         sections and blocks, behind the type and taking no space in the
-         layout. Built by src/_11ty/note-diagram.js from the rendered body,
-         which is why it is read off content rather than the Markdown. -#}
-      {{ content | noteDiagram | safe }}
+    {#- The tinted band. Everything on the page sits inside one of these: the
+       header has one, the footer has one per group, and this is main's. The
+       rule above stays outside it so it can span the page, and the band
+       carries the gap under the rule as padding so that gap is tinted too.
+       See .page-band in layout.css. -#}
+    <div class="page-band">
+      {%- if isWeeknote %}
+      {#- The article wraps the poster as well as the body copy, so the h1
+         stays inside the article it titles. It ends where the writing ends:
+         the colophon follows it rather than sitting inside, which is the
+         better reading of the markup. -#}
+      <article>
+        <div class="container">
+          {% include "post-poster.njk" %}
+          {{ content | safe }}
+        </div>
+      </article>
+      {% include "post-colophon.njk" %}
+      {%- else %}
       <div class="container">
-        {% include "post-poster.njk" %}
         {{ content | safe }}
       </div>
-    </article>
-    {% include "post-colophon.njk" %}
-    {%- else %}
-    <div class="container">
-      {{ content | safe }}
+      {%- endif %}
     </div>
-    {%- endif %}
   </main>
     {% include "footer.njk" %}
     {% include "analytics.njk" %}

@@ -1,5 +1,7 @@
-/* Volksans in two weights, 400 and 600. Nothing on the site uses 700; if a
-   post ever needs it, `strong` falls back to synthetic bold of the 600 face. */
+/* Volksans in three weights: 300 for the page title and nothing else, 400
+   for the writing, 600 for headings and labels. Nothing on the site uses 700;
+   if a post ever needs it, `strong` falls back to synthetic bold of the 600
+   face. */
 
 @font-face {
   font-family: 'Volksans';
@@ -29,6 +31,25 @@
   src: url('/fonts/volksans/volksans-SemiBold.woff2') format('woff2'),
        url('/fonts/volksans/volksans-SemiBold.woff') format('woff');
   font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* The page title, and nothing else. Subset to 190 characters — both
+   alphabets, the digits, the punctuation the writing uses and every accented
+   Latin letter — which is 12,544 bytes against 40kB for a full face.
+
+   The accents are in because a title needed one: a letter the face does not
+   hold is set in Arial, and at 128px that is unmistakable.
+
+   The .woff is listed after the .woff2 so no browser fetches it. It is kept
+   because src/_11ty/font-metrics.js parses WOFF, not WOFF2, and the Open
+   Graph card sets its title in this face. */
+@font-face {
+  font-family: 'Volksans';
+  src: url('/fonts/volksans/volksans-Light.woff2') format('woff2'),
+       url('/fonts/volksans/volksans-Light.woff') format('woff');
+  font-weight: 300;
   font-style: normal;
   font-display: swap;
 }

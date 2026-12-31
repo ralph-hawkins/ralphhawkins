@@ -9,11 +9,17 @@
 {%- if not ogImage and tags and 'weeknotes' in tags -%}{%- set ogImage = '/images/og/' + page.fileSlug + '.png' -%}{%- endif -%}
 {%- if not ogImage and page.url == '/' -%}{%- set ogImage = '/images/og/home.png' -%}{%- endif -%}
 <meta charset="UTF-8">
-<!-- Preload the two faces the site uses. See src/css/fonts.css. -->
+<!-- Preload the three faces the site uses. See src/css/fonts.css. -->
 <link rel="preload" href="/fonts/volksans/volksans-Normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/volksans/volksans-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
-{#- One icon for the whole site. -#}
+<link rel="preload" href="/fonts/volksans/volksans-Light.woff2" as="font" type="font/woff2" crossorigin>
+{#- Two icons, and the SVG is declared second on purpose: a browser that can
+    read an SVG icon uses it, and one that cannot falls back to the PNG. The
+    SVG carries the page's own colour behind the R; the PNG is the plain black
+    letter on nothing, which is the right fallback because it works on a tab
+    bar of any colour. See src/_11ty/favicon.js. -#}
 <link rel="icon" type="image/png" href="/images/favicon.png">
+<link rel="icon" type="image/svg+xml" href="{{ tintDate | tintHex | faviconUri }}">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="{{ metaDescription }}">
 <link rel="canonical" href="{{ site.url }}{{ page.url }}">

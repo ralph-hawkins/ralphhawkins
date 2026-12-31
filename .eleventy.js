@@ -3,6 +3,8 @@ const dateFilters = require("./src/_11ty/filters/date-filters.js");
 const { imageSize } = require("./src/_11ty/filters/image-size.js");
 const { bundle } = require("./src/_11ty/css-bundle.js");
 const { postVersion, resetCacheIfNewCommits } = require("./src/_11ty/post-versions.js");
+const tint = require("./src/_11ty/tint.js");
+const favicon = require("./src/_11ty/favicon.js");
 
 module.exports = function(eleventyConfig) {
   // Add date filters
@@ -21,11 +23,6 @@ module.exports = function(eleventyConfig) {
   // Words in a post body, for the colophon.
   eleventyConfig.addFilter("wordCount", require("./src/_11ty/filters/excerpt.js").wordCount);
 
-  // The structure drawing behind a week note: two inline SVGs built from the
-  // post's own sections and blocks. Takes the rendered body, because the
-  // Markdown cannot say which blocks are figures — see note-diagram.js.
-  eleventyConfig.addFilter("noteDiagram", require("./src/_11ty/note-diagram.js").noteDiagram);
-
   // Atom feed (src/feed.njk): resolve a post's relative URLs against the site
   // so they still work in a reader, and escape values for XML.
   const feedFilters = require("./src/_11ty/filters/feed.js");
@@ -39,6 +36,18 @@ module.exports = function(eleventyConfig) {
   // (unless its subject contains [skip-version]). Needs full history in CI —
   // the deploy workflow checks out with fetch-depth: 0.
   eleventyConfig.addFilter("postVersion", postVersion);
+
+  // The page tint. tintTurn is how far round the hue circle the year has
+  // come, which the stylesheet subtracts from --tint-hue-start; tintHex is
+  // the same colour as sRGB, for browsers with no oklch(). See
+  // src/_11ty/tint.js.
+  eleventyConfig.addFilter("tintTurn", tint.turn);
+  eleventyConfig.addFilter("tintHex", tint.hex);
+
+  // The tab icon, which takes the same colour. It is built from the hex
+  // rather than from the date, so it cannot disagree with the page it is on.
+  // See src/_11ty/favicon.js.
+  eleventyConfig.addFilter("faviconUri", favicon.dataUri);
   eleventyConfig.on("eleventy.before", resetCacheIfNewCommits);
 
   // Markdown footnotes ([^1] syntax). The caption override drops the default
@@ -153,10 +162,7 @@ module.exports = function(eleventyConfig) {
   // page has no explicit image in front matter.
   eleventyConfig.on("eleventy.after", async ({ dir }) => {
     const { generateOgImages } = require("./src/_11ty/og-images.js");
-    // The site directory as well as the image directory: the cards read each
-    // post's built page for the structure drawing behind the title.
-    const count = await generateOgImages(
-      path.join(dir.output, "images", "og"), dir.output);
+    const count = await generateOgImages(path.join(dir.output, "images", "og"));
     if (count > 0) console.log(`[og-images] rendered ${count} image(s)`);
   });
 

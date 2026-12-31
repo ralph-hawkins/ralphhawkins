@@ -4,6 +4,11 @@ title: All week notes
 description: "Every week note by Ralph Hawkins, grouped by year and month."
 ---
 
+{#- The count and the span, read off the collection rather than written
+   down, so the label cannot fall out of step with the list under it.
+   publicWeeknotes is oldest first. -#}
+{%- set notes = collections.publicWeeknotes -%}
+<p class="page-label">{{ notes.length }} week note{% if notes.length != 1 %}s{% endif %}, {{ (notes | first).date | dateFormat }} to {{ (notes | last).date | dateFormat }}</p>
 <h1 class="page-title">All week notes</h1>
 {% if collections.weeknotesByDate %}
   <div class="post-list-hierarchical">
@@ -15,8 +20,12 @@ description: "Every week note by Ralph Hawkins, grouped by year and month."
             <h3>{{ monthGroup.month }}</h3>
             <ul class="post-list">
               {% for post in monthGroup.posts %}
+                {#- One note a row: the day in a column of its own, then the
+                   title and its description. The dash that used to sit
+                   between the two is gone — the day has its own column now,
+                   so there is nothing to separate. -#}
                 <li>
-                  <span class="date">{{ post.date.getDate().toString().padStart(2, '0') }}</span><span>–</span><div class="post-detail">
+                  <span class="date">{{ post.date.getDate().toString().padStart(2, '0') }}</span><div class="post-detail">
                     <a href="{{ post.url }}">{{ post.data.title }}</a>
                     {% if post.data.description %}
                       <p class="post-description">{{ post.data.description }}</p>

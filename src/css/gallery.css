@@ -1,38 +1,98 @@
 /* The gallery on /graphic-design/.
 
-   Nothing here sizes type: item titles are h2s and take the heading rule in
-   typography.css, and the dates are body copy. Every gap is a multiple of
-   --space-line, which already steps at 600px, so the spacing follows the
-   type without a query of its own. */
+   One project a row. Above 832px the number and the date sit in the first
+   three columns and the title, the description and the images in the last
+   nine; below it the row is one column, read in that order.
 
-/* No margin. The gap from the page heading to the first item is the item
-   title's own --space-above-h2, which collapses up through this block. */
+   Every gap is a multiple of --space-line, which already steps at 600px, so
+   the spacing follows the type without a query of its own. */
+
+/* Three lines from the page title down to the first project. It is here
+   rather than on the first h2, which is where it used to be: inside a grid
+   item that margin cannot collapse out to meet the title, so it would add to
+   the gap between projects instead. */
 .gallery {
-  width: 100%;
+  margin-top: var(--space-above-h2);
 }
 
-/* Four lines between items — two of margin, two of padding. The next item's
-   h2 adds nothing: its three lines collapse against these four. */
+/* Four lines between projects. */
 .gallery-item {
-  margin-bottom: calc(2 * var(--space-line));
-  padding-bottom: calc(2 * var(--space-line));
+  margin-bottom: calc(4 * var(--space-line));
 }
 
 .gallery-item:last-child {
   margin-bottom: 0;
-  padding-bottom: 0;
 }
 
+/* The number and the date are body size, the same as the title beside them,
+   so the row reads as one thing across the page rather than as a caption and
+   a title. The number is bold because it names the project; the date only
+   dates it. */
+.gallery-item__meta {
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+}
+
+.gallery-item__meta p {
+  margin: 0;
+}
+
+.gallery-item__number {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.gallery-item__date {
+  color: var(--color-text-secondary);
+}
+
+/* The title is body size and bold, not a step in the heading scale: a
+   project is a row in a list, and the number beside it is what marks where
+   one row starts.
+
+   No space above it. Four lines between projects are the row's own, and this
+   margin cannot collapse into them from inside a grid item, so it would add
+   to them rather than disappear into them. */
+.gallery-item__body h2 {
+  margin-top: 0;
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+}
+
+/* A line above the images and nothing below: the four lines to the next
+   project are the row's. */
 .gallery-images,
 .gallery-images-group {
-  margin: var(--space-line) 0;
+  /* The container the images measure themselves against. See .gallery-image
+     below: 100cqw is this element's own width, whatever the viewport does. */
+  container-type: inline-size;
+  margin: var(--space-line) 0 0;
 }
 
+/* Every image is cropped to a whole number of units of its own height, so a
+   picture never pushes the writing under it off the baseline grid.
+
+   height: auto comes first and is the fallback: a browser that cannot read
+   round() or cqw throws the second declaration away and shows the picture at
+   its natural height, which is the behaviour this replaces.
+
+   --image-ratio is the file's own width over its height, written onto the
+   element by the template, because only the build has read the file. Each
+   image keeps its own shape and loses at most one unit off the bottom -
+   measured, the worst real crop is 12px of 444 at 1024px and 10px of 192 at
+   390px. object-fit: cover is what takes it off the picture rather than
+   squashing it. */
 .gallery-image {
   display: block;
   width: 100%;
   height: auto;
+  height: round(down, calc(100cqw / var(--image-ratio)), var(--space-half-line));
+  object-fit: cover;
   margin-bottom: var(--space-line);
+}
+
+.gallery-image:last-child {
+  margin-bottom: 0;
 }
 
 /* Images that belong together sit half a line apart, so the group reads as
@@ -43,4 +103,14 @@
 
 .gallery-images-group .gallery-image:last-child {
   margin-bottom: 0;
+}
+
+@media (min-width: 832px) {
+  /* The project spans all twelve columns and places its own two parts. The
+     indent that holds the gallery in the text column below this width is
+     taken off in layout.css, which owns it. */
+  .gallery-item {
+    display: grid;
+    grid-template-columns: var(--grid-indent) 1fr;
+  }
 }
