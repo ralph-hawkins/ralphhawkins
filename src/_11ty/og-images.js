@@ -125,14 +125,16 @@ function balancedWidth(text, fontSize, maxWidth) {
 // Satori has no CSS grid, so the title is placed absolutely from these
 // numbers.
 // The card's grid is the site's grid: half a body line, which is 16px at the
-// step the desktop page sets. The structure drawing's cell is 128px, so a cell
-// is eight of them — the same relation the page has, where a cell is four
-// --space-line and the grid is half a line. That is what lets the title's
-// lines and the drawing's cell edges share one lattice.
+// step the desktop page sets, so the card's leading sits on the same lattice
+// the page's does.
 //
-// It was (1.43 * 16 * 1.5) / 8 = 4.29px until 2026-12-10, derived from
-// --font-size-base and --line-height-base, neither of which has existed since
-// the type rewrite. See THE BASELINE GRID in CLAUDE.md.
+// snap() rounds up rather than to the nearest line, and that is what makes
+// 16 safe. Rounding down shortens the leading, and TITLE_LINE_HEIGHT is
+// already near the floor where two lines of a title touch: on a 16px
+// baseline the nearest line can be 8px below the leading asked for. Measured
+// across the set, rounding to the nearest left the tightest gap between two
+// title lines at 1px; rounding up cannot go below the leading at all.
+// Re-run that check before touching BASELINE or TITLE_LINE_HEIGHT.
 const BASELINE = 16;
 
 const CARD_MARGIN = 60;

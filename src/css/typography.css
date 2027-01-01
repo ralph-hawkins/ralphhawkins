@@ -252,8 +252,9 @@ h4, h5, h6 {
    No margin either side, like .label above and for the same reason: a label
    sits directly on the thing it labels. The gap above it is main > hr's own.
 
-   <b> is the number and nothing else. It is stylistic rather than important,
-   which is what <b> means, and 600 keeps the site to two weights.
+   Only the three pages that are not week notes carry one. A post's own
+   furniture is a two-row list above the title instead — see .poster__meta in
+   components.css, which shares the colophon's layout.
 
    tabular-nums because Volksans' figures are proportional by default. */
 .page-label {
@@ -263,10 +264,6 @@ h4, h5, h6 {
   margin-block: 0;
   color: var(--color-text);
   font-variant-numeric: tabular-nums;
-}
-
-.page-label b {
-  font-weight: 600;
 }
 
 /* The page title: a post's, the notes list's, the gallery's and the 404's.
