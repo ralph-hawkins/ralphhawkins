@@ -13,8 +13,9 @@
    fontTools would otherwise drop and which every number column on the site
    needs -- see the colophon, the notes list days and the gallery numbers.
 
-   A character outside the set is set in Arial, so the set is deliberately
-   wider than the words on the site today. */
+   A character outside the set is set in Arial. The set is deliberately wider
+   than the words on the site today, and src/_11ty/font-coverage.js fails the
+   build if a page ever uses something outside it. */
 
 /* The writing. No .woff beside it, because nothing measures this face: the
    Open Graph card sets its title in Light and its furniture in SemiBold. */

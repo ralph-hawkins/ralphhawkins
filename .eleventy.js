@@ -170,6 +170,40 @@ module.exports = function(eleventyConfig) {
   // as the output one because passthrough copy may still be in flight here —
   // see resolveAsset in page-weight.js. Runs after the OG pass, which writes
   // images no page requests, so ordering between the two doesn't matter.
+  // Before anything else reports: a page that uses a character the faces
+  // cannot set would ship with that character in Arial, and at body size
+  // nobody notices. Fails the build rather than warns -- see
+  // src/_11ty/font-coverage.js.
+  eleventyConfig.on("eleventy.after", ({ dir }) => {
+    const { checkCoverage } = require("./src/_11ty/font-coverage.js");
+    const { pages, characters, offenders, unknownEntities } = checkCoverage(dir.output);
+
+    const lines = [];
+    for (const [ch, { pages: where, sample }] of offenders) {
+      const cp = ch.codePointAt(0).toString(16).toUpperCase().padStart(4, "0");
+      lines.push(`  ${JSON.stringify(ch)} U+${cp} on ${where.size} page(s), e.g. `
+        + `${[...where][0]}\n      ...${sample}...`);
+    }
+    for (const [name, where] of unknownEntities) {
+      lines.push(`  &${name}; is an entity font-coverage.js does not know, on `
+        + `${where.size} page(s), e.g. ${[...where][0]}`);
+    }
+
+    if (lines.length > 0) {
+      const what = [
+        offenders.size && `${offenders.size} character(s) the subset faces cannot set`,
+        unknownEntities.size && `${unknownEntities.size} unknown entity name(s)`,
+      ].filter(Boolean).join(" and ");
+      throw new Error(
+        `[font-coverage] ${what}:\n${lines.join("\n")}\n\n`
+        + `  Each would be drawn in Arial. To allow one, add it to CHARS in `
+        + `tools/subset-fonts.py and re-run the script on a full face from `
+        + `git history, then rebuild. If the face genuinely cannot hold it, `
+        + `add it to ALLOWED in src/_11ty/font-coverage.js with the reason.`);
+    }
+    console.log(`[font-coverage] ${characters} distinct characters across `
+      + `${pages} page(s), all covered`);
+  });
   eleventyConfig.on("eleventy.after", ({ dir }) => {
     const { weighPages } = require("./src/_11ty/page-weight.js");
     const weighed = weighPages(dir.output, dir.input);
