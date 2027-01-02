@@ -1,41 +1,34 @@
-{#- The post poster: the date, the week note figure, the title and the
-   standfirst. Sits inside .container with the writing.
+{#- The post poster: the furniture, the title and the standfirst. Sits inside
+   .container with the writing.
 
    The week note number is the same value the colophon prints, derived the
    same way, but the colophon is inside post.njk's content and this file is
    included from base.njk, so each works it out for itself.
 
    A preview draft has no number: getPostNumber returns null because drafts
-   are not in publicWeeknotes, and the attribute is then left off entirely so
-   the title is an ordinary heading with no empty slot beside it. -#}
+   are not in publicWeeknotes, and the furniture is then the date row alone. -#}
 {%- set posterVersion = page.inputPath | postVersion -%}
 {%- set posterNumber = collections.publicWeeknotes | getPostNumber(page) -%}
 {#- postVersion.published is the same git-derived value the colophon's
    Published row prints, so the two cannot disagree on one page. page.date is
    the fallback, which is what a preview draft shows. -#}
 {%- set posterDate = posterVersion.published or page.date -%}
-{#- The date is the column's first child, before the week note figure. That
-   figure has no top margin and rests wherever in the flow it is reached, so
-   anything above it moves the title and the figure together.
-
-   Two spans because "06.12.2026" is read out as digits: a screen reader gets
-   the date in words, the figures are aria-hidden, and datetime carries the
-   machine-readable value. The gutter's other numbers drop their text instead
-   of replacing it, because the colophon says the same thing in words. -#}
-<p class="note-date">
-  <span class="visually-hidden">{{ posterDate | dateFormat }}</span>
-  <time datetime="{{ posterDate | isoDate }}" aria-hidden="true">{{ posterDate | dateNumeric }} ↘</time>
-</p>
-{#- A sibling of .poster, not a child of it. The figure is sticky, and a
-   sticky element only holds while its containing block is on screen: inside
-   .poster it would hold for the length of the title, where here its
-   containing block is the text column and it holds for the whole post. The
-   digits are in a ::before so a screen reader does not read them — see
-   .note-number in typography.css. -#}
-{%- if posterNumber and posterVersion %}
-<div class="note-number" data-number="{{ posterNumber }}.{{ posterVersion.iteration }}"></div>
-{%- endif %}
 <div class="poster">
+  {#- One fact a row, label then value, sharing the colophon's class so the
+     two are laid out by one rule and cannot drift apart.
+
+     Two spans on the date because "06.12.2026" is read out as digits: a
+     screen reader gets the date in words, the figures are aria-hidden, and
+     datetime carries the machine-readable value. The number is left readable
+     — "63.03" is the fact itself, and the colophon says the same thing. -#}
+  <dl class="colophon-list poster__meta">
+    {%- if posterNumber and posterVersion %}
+    <dt>Week note</dt>
+    <dd>{{ posterNumber }}.{{ posterVersion.iteration }}</dd>
+    {%- endif %}
+    <dt>Published</dt>
+    <dd><span class="visually-hidden">{{ posterDate | dateFormat }}</span><time datetime="{{ posterDate | isoDate }}" aria-hidden="true">{{ posterDate | dateNumeric }}</time></dd>
+  </dl>
   <h1 class="poster__title">{{ title }}</h1>
   {%- if description %}
   <p class="poster__standfirst">{{ description }}</p>

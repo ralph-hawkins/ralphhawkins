@@ -1,6 +1,24 @@
-/* Volksans in two weights, 400 and 600. Nothing on the site uses 700; if a
-   post ever needs it, `strong` falls back to synthetic bold of the 600 face. */
+/* Volksans in three weights: 300 for the page title and nothing else, 400
+   for the writing, 600 for headings and labels. Nothing on the site uses 700;
+   if a post ever needs it, `strong` falls back to synthetic bold of the 600
+   face.
 
+   All three faces are subset to the characters the site can set: both
+   alphabets, the digits, the punctuation the writing uses, every accented
+   Latin letter, and the arrows. A full face is 40 kB and holds 1,099 glyphs
+   where 274 are reachable, so the rest was weight every reader paid for and
+   nobody saw. The three together are 37 kB where they were 94 kB.
+
+   tools/subset-fonts.py makes them. It keeps the tnum feature, which
+   fontTools would otherwise drop and which every number column on the site
+   needs -- see the colophon, the notes list days and the gallery numbers.
+
+   A character outside the set is set in Arial. The set is deliberately wider
+   than the words on the site today, and src/_11ty/font-coverage.js fails the
+   build if a page ever uses something outside it. */
+
+/* The writing. No .woff beside it, because nothing measures this face: the
+   Open Graph card sets its title in Light and its furniture in SemiBold. */
 @font-face {
   font-family: 'Volksans';
   src: url('/fonts/volksans/volksans-Normal.woff2') format('woff2');
@@ -29,6 +47,28 @@
   src: url('/fonts/volksans/volksans-SemiBold.woff2') format('woff2'),
        url('/fonts/volksans/volksans-SemiBold.woff') format('woff');
   font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* The page title, and nothing else.
+
+   The accents are in the subset because a title needed one: a letter the
+   face does not hold is set in Arial, and at 128px that is unmistakable.
+
+   This face covers 191 characters where the other two cover 192. It was
+   built before the set gained the footnote back-link, and a title cannot
+   contain a footnote marker, so it is left as it is rather than rebuilt for
+   one glyph no title can use.
+
+   The .woff is listed after the .woff2 so no browser fetches it. It is kept
+   because src/_11ty/font-metrics.js parses WOFF, not WOFF2, and the Open
+   Graph card sets its title in this face. */
+@font-face {
+  font-family: 'Volksans';
+  src: url('/fonts/volksans/volksans-Light.woff2') format('woff2'),
+       url('/fonts/volksans/volksans-Light.woff') format('woff');
+  font-weight: 300;
   font-style: normal;
   font-display: swap;
 }

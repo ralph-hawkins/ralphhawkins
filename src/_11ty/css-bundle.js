@@ -87,17 +87,24 @@ function tidy(css) {
 
 // Values the stylesheet cannot work out for itself.
 //
-// There are none at present. The mechanism exists for a value a media query
-// has to use but cannot read: a condition cannot resolve var(), so a
-// breakpoint derived from a token has to be computed here and substituted
-// into the stylesheet. The site's one breakpoint is a literal 600px, chosen
-// rather than derived, so nothing currently needs it.
+// One at present: the hue the tint's year starts from. The stylesheet needs
+// it to build a page's colour and the Open Graph card needs it to draw the
+// same colour, so it lives in tint.js and is written into the stylesheet from
+// there. Two copies of a number that must agree is the kind of thing where
+// one gets moved and the other does not.
+//
+// The mechanism also exists for a value a media query has to use but cannot
+// read: a condition cannot resolve var(), so a breakpoint derived from a
+// token has to be computed here. All three of the site's breakpoints are
+// literals, so nothing needs that today.
 //
 // The guard stays. An unsubstituted token is a build error rather than
 // something a reader finds in a stylesheet: a leftover @@NAME@@ makes the
 // whole rule invalid, which drops it silently.
 function substitute(css) {
-  const tokens = {};
+  const tokens = {
+    "@@TINT_HUE_START@@": String(require("./tint.js").HUE_START),
+  };
   for (const [token, value] of Object.entries(tokens)) {
     css = css.split(token).join(value);
   }

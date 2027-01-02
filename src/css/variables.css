@@ -22,33 +22,6 @@
   --color-focus: #ffdd00;
   --color-background: #EBEDF0;
 
-  /* The structure drawing behind a week note — see src/css/diagram.css.
-
-     The stroke is --color-text-secondary at 15% strength over
-     --color-background, worked out once and written flat: a colour function
-     in a custom property that a browser does not understand fails late, and
-     stroke would fall back to black. Flat rather than translucent for a
-     second reason as well, in diagram.css.
-
-     It was a quarter strength, #c4c8cc, until the drawing was rebuilt. That
-     failed WCAG 2.2 AA where a gutter figure crossed it: #505a5f on #c4c8cc
-     is 4.20:1 against a 4.5:1 floor. It was accepted then because a stroke
-     is a 1px line rather than a field. At 15% it passes outright, 4.89:1,
-     and the drawing reads lighter, which is what it is for.
-
-     1.23:1 against the background, so it is a mark and never carries meaning
-     on its own — the drawing is aria-hidden and says nothing the colophon
-     does not. Body text over it measures 13.55:1.
-
-     The cell is the drawing's one measurement, and the build does not know
-     it: note-diagram.js draws in twelfths of a cell and this scales them.
-     Four half lines here and six at the step below — in each case the
-     largest that lets all six columns fit the narrowest viewport that step
-     has to serve. 6 × 52 is 312px inside a 320px phone; five half lines
-     would be 390px and overflow. */
-  --diagram-stroke: #d4d7da;
-  --diagram-cell: calc(4 * var(--space-half-line));
-
   /* Motion. --duration-small is for something the reader is pointing at;
      --duration-large for the page changing underneath them, which is the
      view transition's root cross-fade. --easing-standard leaves at once and
@@ -60,11 +33,6 @@
   /* The post arrival fade. Separate from --duration-large, which the view
      transition also uses. */
   --duration-arrival: 600ms;
-
-  /* How long the arrival scroll takes. Read by src/js/auto-scroll.js off
-     :root, so the number lives here even though the thing it times is in
-     JavaScript. Declare it in ms; the script also parses s. */
-  --duration-scroll: 700ms;
 
   --easing-standard: cubic-bezier(0.2, 0, 0, 1);
   --easing-fade: ease;
@@ -98,14 +66,10 @@
      the parent is lifted a rung. See the section figures in typography.css.
 
      The skip link is far above everything because it covers whatever the
-     page puts under it when it takes focus. The structure drawing is the
-     only thing below the page, and needs a stacking context of its own to
-     land there — see .is-weeknote article in diagram.css. */
-  --z-diagram: -1;
+     page puts under it when it takes focus. */
   --z-header: 0;
   --z-subsection-number: 1;
   --z-section-number: 2;
-  --z-note-number: 3;
   --z-skip-link: 1000;
 
   /* Every rule line on the site: hr in base.css, and the notes list's year
@@ -145,12 +109,7 @@
 
   /* --space-line is always the same length as --line-height-body, so every
      vertical gap on the site is a whole number of body lines.
-     --space-half-line is exactly half of it, used by the notes list's rows.
-
-     --diagram-cell is a multiple of --space-half-line, so the structure
-     drawing sits on the same lattice as the leadings. The build no longer
-     holds a copy of it: it draws in twelfths of a cell and this sets how
-     long a cell is. */
+     --space-half-line is exactly half of it, used by the notes list's rows. */
   --font-size-body: 1.125rem;
   --line-height-body: 1.625rem;
   --space-line: 1.625rem;
@@ -183,24 +142,26 @@
      itself by exactly this; two literal sixes could drift apart. */
   --space-below-rule: calc(6 * var(--space-line));
 
-  /* How far down the page the running head reaches, and so where the reader
-     lands: auto-scroll.js puts main's top edge at the top of the viewport,
-     and main's top edge is this far down.
-
-     MEASURED, not derived. The header is as tall as its own words, and the
-     intro wraps to more lines on a phone than on a desktop, so this is the
-     one length here that a change to the writing can invalidate. Re-measure
-     main's top if the running head's text changes.
-
-     The structure drawing holds still until this point and drifts from there,
-     so that the drift begins exactly where the arrival ends rather than at
-     some number of pixels after it. See THE DRIFT in diagram.css. */
-  --arrival-scroll: 260px;
-
   /* Small print: the colophon, figure captions, the skip link, and the
      figures in the gutter. */
   --font-size-small: 0.875rem;
   --line-height-small: 1.25rem;
+
+  /* The label above a page title, and the only size on the site that does not
+     step at 600px: the design asks for 14px at every width. --font-size-small
+     is 14px below 600px and 16px above, so it cannot do this job.
+     The line is a body line, set where the label is, so the label occupies
+     exactly one line of the writing's rhythm. */
+  --font-size-label: 0.875rem;
+
+  /* One row of a label-and-value list — the colophon, and the furniture above
+     a post title, which is laid out the same way and set at the same size.
+
+     A full body line below 600px and one unit above it, so a two-row block is
+     a whole number of units at either step: four units of 13 below, two of 16
+     above. 14px type on a 16px line is tight, and that is the point: the two
+     rows read as one block of facts rather than as two sentences. */
+  --line-height-meta: 1.625rem;
 
   /* The standfirst under a post title, and an h3.
 
@@ -231,54 +192,132 @@
      which is what display type wants; below it is longer, 52px on 44, where
      one line is far shorter than the type.
 
-     70px rather than 72 above 600px, and that is the grid's one cost to the
-     type. 72px does not fit a 64px line: rendering all 62 titles and
-     measuring, column by column, how close one line's ink comes to the next,
-     "People's thoughts and feelings" came out at -1px — a descender touching
-     the cap below it. At 70px the tightest is 2px, against 3px before this.
-     Re-run that check before moving either value.
+     Three steps, not two, and the middle one is forced rather than chosen.
+     The grid wants 128/128 on a desktop and 64/65 on a phone; 65 is five of
+     the phone's 13px units and 64 is four of the 16px unit above 600px, so
+     neither line fits the other step. Between 600px and 832px the layout is
+     still the seven-column one, so the size holds at 64 and only the line
+     changes. The size doubles at 832px, where the twelve-column grid starts.
 
-     --title-max-width caps the measure the title sets across; `none` below
-     600px, where the column is the only thing setting the width.
+     The title is the one place the Light face is used. 300 is its weight.
+
+     No max-width at any step. A long title wraps and fills the area it is
+     given; it is never made smaller to fit, which is what the grid asks for.
 
      Tracking is -0.02em. Letter-spacing applies to word spaces as well as
      letters, so a tighter value closes the words up at this size. */
-  --font-size-title: 2.75rem;
-  --line-height-title: 3.25rem;
+  --font-size-title: 4rem;
+  --line-height-title: 4.0625rem;
   --letter-spacing-title: -0.02em;
-  --title-max-width: none;
+  --font-weight-title: 300;
+
+  /* THE YEAR
+
+     The year headings on the notes list, in the same light face as a title
+     but a long way below it in size: this is a marker in a list rather than
+     what a page is about.
+
+     Set solid, four units at every step — 52 on 52 below 600px and 64 on 64
+     above it. It steps at 600 with the unit rather than at 832 with the
+     columns, because 52 is four units of 13 and three and a quarter units of
+     16: a year between 600 and 832 would be the one heading on the site off
+     the baseline grid. */
+  --font-size-year: 3.25rem;
+  --line-height-year: 3.25rem;
+
+  /* THE PAGE TINT
+
+     A pale wash filling the column area from the top of the page to the
+     bottom, so the plain margins either side read as a border. The hue comes
+     from the date — see the build step — and the other two hold still, which
+     is what makes a year of notes read as one set rather than as a palette.
+
+     --tint-hue-start is January's hue, and the formula's one chosen number.
+     It is written here by the build from src/_11ty/tint.js, which is its only
+     home: the share card has to draw the same colour, so a second copy of the
+     figure would be a second thing to keep in step.
+
+     --tint-turn is how far round the circle the year has come, set on <html>
+     by base.njk. It defaults to nothing, so a page with no date to go on
+     takes January's hue rather than losing its tint. The subtraction can take
+     the hue below zero, which is a legal angle and wraps.
+
+     --color-tint-fallback is the same colour as sRGB, for a browser with no
+     oklch(). It falls back in turn to the page background, so such a browser
+     on a page with no date gets a plain page rather than a blank one. */
+  --tint-lightness: 91%;
+  --tint-chroma: 0.045;
+  --tint-hue-start: @@TINT_HUE_START@@;
+  --tint-turn: 0;
+  --tint-hue: calc(var(--tint-hue-start) - var(--tint-turn));
+  --color-tint: oklch(var(--tint-lightness) var(--tint-chroma) var(--tint-hue));
+  --color-tint-fallback: var(--color-background);
 
   --font-family: "volksans", "volksans-fallback", helvetica, arial, sans-serif;
 
-  /* .container's cap, padding included, so the text column is this less the
-     two page margins: exactly 700px wherever the viewport reaches the cap.
+  /* THE GRID
 
-     A literal rather than a character count. `65ch` cannot be used, because a
-     custom property is substituted as tokens and ch resolves at the element
-     that uses it. For reference, 700px at the 22px body size is 59 characters
-     of Volksans, whose "0" advance is 0.54em. */
-  --content-width: 51rem;
+     The page is a grid of whole columns with a plain margin either side. The
+     column is always a whole multiple of --space-half-line, and the margins
+     take whatever is left over, so no column can land on a part pixel.
 
-  /* The page margins. The left one holds the column of figures every heading
-     in a week note hangs there, so it is measured from them: one character of
-     air, the width of "00.00", then half a character before the text starts.
+     One column below 390px, seven from there to 832px, and twelve above it.
+     Twelve cannot start lower: at 600px a twelfth of the page is two units,
+     which leaves a 288px measure. Twelve columns of four units need 832px,
+     which is where they begin.
 
-     The unit is one tabular digit at the small size, measured in the browser
-     in the real face at weight 400 — 8.4063px below 600px, 9.6094px above.
-     Each value is that unit rounded to a whole pixel:
+     Seven columns stop below 390px for the same kind of reason. Seven
+     four-unit columns and a unit of margin each side need exactly 390px, so
+     below that the column drops to three units and the area to 273px — and it
+     stays there all the way down to 320px, because seven columns can only
+     step in sevens. One column steps in single units instead, so it fits the
+     screen far more closely: 338px of column area at 375px against 273px.
 
-       below 600px   8 + 38 + 4 = 50 left,  2 characters = 17 right
-       600px and up  10 + 43 + 5 = 58, both sides
+     The column stops growing at five units. Past that the margins take all
+     the extra width, so the measure holds at 720px however wide the screen
+     gets. Below 832px there is no cap: the seven-column page is one column
+     of text, so its measure is the whole column area.
 
-     The two steps differ in kind. Below 600px they are asymmetric, so the
-     gutter is paid for on the left only and the right is trimmed to two
-     characters; at 600px and above they are equal, which centres the column
-     while the figures still hang outside it.
+     What the one expression produces, measured:
 
-     The column is 308px at 375px of viewport and 253px at 320px, which is
-     the narrowest the site gets. */
-  --page-margin-left: 3.125rem;
-  --page-margin-right: 1.0625rem;
+                      unit  cols  column   area  margins   measure
+         320px         13     1   286 (22)  286   17 / 17     234
+         375px         13     1   338 (26)  338   18 / 19     286
+         389px         13     1   351 (27)  351   19 / 19     299
+         390px         13     7    52 (4)   364   13 / 13     312
+         600px         16     7    80 (5)   560   20 / 20     560
+         831px         16     7   112 (7)   784   23 / 24     784
+         832px         16    12    64 (4)   768   32 / 32     576
+         1024px        16    12    80 (5)   960   32 / 32     720
+         1920px        16    12    80 (5)   960  480 / 480     720
+
+     390, 832 and 1024 are the three widths the design was drawn at, and all
+     three fall out of the expression rather than being written down. So do
+     both of the grid's own breakpoints: 390 is where seven columns stop
+     fitting and 832 is where twelve start. Only 600, the type's step, is a
+     round number somebody chose.
+
+     Reserving one unit of margin inside the expression is what guarantees the
+     margins can never be thinner than that: the column area is at most the
+     width less two units, so each margin is at least one unit whatever the
+     rounding does. It is also why 375px drops to three-unit columns — four
+     units need 390px once the reserve is paid.
+
+     --grid-indent is how far the text is moved over, which is what leaves room
+     for the figures in the gutter. Where there are columns it is a whole
+     number of them — three of twelve, one of seven — so the gutter is a
+     column of the grid rather than a space beside it. Below 390px there are
+     no columns to count, so it is four units: the figures hang 42px to the
+     left of the text, and four units is the first multiple that clears them.
+
+     The text column is therefore 720px on a desktop, 312px at 390px and 299px
+     at 375px, against 308px before the grid. */
+  --grid-columns: 1;
+  --grid-indent: calc(4 * var(--space-half-line));
+
+  /* What the running head gives back on its right, so it spans nine columns
+     of twelve. Nothing until there are twelve columns to count. */
+  --header-indent-right: 0;
 
   /* The slot the figures sit in: the rendered width of "00.00" at the small
      size with tabular figures, rounded up to a whole pixel so the widest
@@ -300,7 +339,6 @@
 
                      375px   1440px
        small size      14      17
-       h1 (title)      40      54       drop = 26      drop = 37
        h2 (section)    30      47       drop = 16      drop = 30
        h3 (standfirst) 21      26       drop =  7      drop =  9
        body copy       18      23       drop =  4      drop =  6
@@ -309,11 +347,10 @@
      figure, and on the pair that sets the heading it meets:
 
        --number-drop-body   --font-size-body        --line-height-body
-       --number-drop-h1     --font-size-title       --line-height-title
        --number-drop-h2     --font-size-section     --line-height-section
        --number-drop-h3     --font-size-standfirst  --line-height-standfirst
 
-     Move any of those nine and re-measure the drop that depends on it.
+     Move any of those seven and re-measure the drop that depends on it.
 
      Giving the figure the heading's own leading instead does not work: it
      lands 6px high on an h2 at 375 and 10px high at 1440, because the two
@@ -322,12 +359,21 @@
      --number-drop-body is the only one not beside a heading — it puts the
      footnote mark on the first line of its footnote. */
   --number-drop-body: 0.25rem;
-  --number-drop-h1: 1.625rem;
   --number-drop-h2: 1rem;
   --number-drop-h3: 0.4375rem;
 }
 
-/* The one breakpoint, declared next to the values it changes.
+/* Seven columns, from the width at which they fit: 7 x 52 + 2 x 13 = 390
+   exactly. A literal for the same reason 600 and 832 are — a media query
+   condition cannot read a custom property. */
+@media (min-width: 390px) {
+  :root {
+    --grid-columns: 7;
+    --grid-indent: calc(100% / 7);
+  }
+}
+
+/* The type's breakpoint, declared next to the values it changes.
 
    600px in px, not em: it is a viewport width, and the two are only equal at
    the default root size. A reader who has set larger text should not also
@@ -348,40 +394,55 @@
     --font-size-small: 1rem;
     --line-height-small: 1.5rem;
 
+    /* One unit, where below 600px it is a full body line. See the block
+       above: both are whole units, which is what the two-row furniture
+       above a post title needs. */
+    --line-height-meta: 1rem;
+
     --font-size-standfirst: 2rem;
     --line-height-standfirst: 2rem;
 
     --font-size-section: 3rem;
     --line-height-section: 4rem;
 
-    --font-size-title: 4.375rem;
-    --line-height-title: 4rem;
-    /* The text column, not a measure of its own: the title sits inside
-       .container, so this resolves to the column's content box — 700px at
-       1440 — and the title and body copy break on the same width. */
-    --title-max-width: var(--content-width);
+    /* Four units of 16, where below 600px it is four of 13. See the block
+       above for why it steps here and not at 832px. */
+    --font-size-year: 4rem;
+    --line-height-year: 4rem;
 
-    --page-margin-left: 3.625rem;
-    --page-margin-right: 3.625rem;
+    /* The size holds; only the line changes, because the unit does. See the
+       title block above. */
+    --line-height-title: 4rem;
 
     --heading-number-width: 2.6875rem;
     --heading-number-gap: 0.3125rem;
 
     --arrow-gap: 0.5625rem;
 
-    /* The running head is shorter here: the intro wraps to fewer lines than
-       it does on a phone. Measured, like the value in :root. */
-    --arrival-scroll: 256px;
-
-    /* 96px, against 52 below. Six half lines is the largest that lets all
-       six columns fit at 600px itself, which is the narrowest viewport this
-       step serves: 6 × 96 is 576px. Seven would be 672 and overflow. */
-    --diagram-cell: calc(6 * var(--space-half-line));
-
     /* Measured again at this step, for the same reasons as in :root. */
     --number-drop-body: 0.375rem;
-    --number-drop-h1: 2.3125rem;
     --number-drop-h2: 1.875rem;
     --number-drop-h3: 0.5625rem;
+  }
+}
+
+/* Twelve columns, from the width at which they fit: 12 x 64 + 2 x 16 = 832
+   exactly.
+
+   The site has three breakpoints now where it had one, and they are not
+   interchangeable: 390 and 832 are where the grid gains a column count, and
+   600 is where the type steps. Two of the three are arithmetic rather than
+   taste. */
+@media (min-width: 832px) {
+  :root {
+    --grid-columns: 12;
+    --grid-indent: calc(3 * 100% / 12);
+
+    /* The title doubles here rather than at 600px, so it steps with the
+       layout it has to fill. Eight units of 16px, set solid. */
+    --font-size-title: 8rem;
+    --line-height-title: 8rem;
+
+    --header-indent-right: calc(3 * 100% / 12);
   }
 }

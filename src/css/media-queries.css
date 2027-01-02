@@ -1,5 +1,6 @@
-/* Empty. The one breakpoint on the site is 600px, declared in variables.css
-   next to the tokens it changes.
+/* Empty. All three breakpoints are declared in variables.css next to the
+   tokens they change: 390px and 832px, where the grid gains a column count,
+   and 600px, where the type steps.
 
    The import order still places this last, so a rule that has to beat another
    on source order alone has somewhere to go. */

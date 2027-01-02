@@ -5,33 +5,51 @@ description: "Illustration, stickers and book design by Ralph Hawkins, a service
 permalink: /graphic-design/
 ---
 
+{#- The count and the years, read off the collection. gallery is newest
+   first, so the span runs from the last item to the first. -#}
+{%- set projects = collections.gallery -%}
+<p class="page-label">{{ projects.length }} project{% if projects.length != 1 %}s{% endif %}, {{ (projects | last).date.getFullYear() }} to {{ (projects | first).date.getFullYear() }}</p>
 {#- The same .page-title as the notes list's and the 404's heading. -#}
 <h1 class="page-title">Graphic design</h1>
 <div class="gallery">
-  {% for item in collections.gallery %}
+  {% for item in projects %}
+    {#- One project a row. Above 832px the number and the date sit in the
+       first three columns and everything else in the last nine; below it
+       they stack, in the order they are read. -#}
     <article class="gallery-item">
-      <h2>{{ item.data.title }}</h2>
-      {#- The item's body is rendered markdown, so it brings its own <p>s:
-         the date needs a sibling paragraph, never a wrapping one. -#}
-      <div>
-        <p>{{ item.date | dateFormat }}</p>
-        {% if item.content %}{{ item.content | safe }}{% endif %}
+      {#- The number counts from the oldest project, so a new one takes the
+         next number and nothing already here is renumbered. The collection
+         is newest first, which is why it counts back. -#}
+      <div class="gallery-item__meta">
+        <p class="gallery-item__number">{{ (projects.length - loop.index0).toString().padStart(2, '0') }}</p>
+        <p class="gallery-item__date"><time datetime="{{ item.date | isoDate }}">{{ item.date | dateFormat }}</time></p>
       </div>
-      {% if item.data.images %}
-        <div class="gallery-images {% if item.data.images.length > 1 %}gallery-images-group{% endif %}">
-          {% for image in item.data.images %}
-            {% set _dim = image | imageSize %}
-            <img
-              src="{{ image }}"
-              alt="{{ item.data.alt or item.data.title }}"
-              class="gallery-image"
-              loading="lazy"{% if _dim %}
-              width="{{ _dim.width }}"
-              height="{{ _dim.height }}"{% endif %}
-            >
-          {% endfor %}
-        </div>
-      {% endif %}
+      <div class="gallery-item__body">
+        <h2>{{ item.data.title }}</h2>
+        {#- The item's body is rendered markdown, so it brings its own <p>s
+           and must never be wrapped in one. -#}
+        {% if item.content %}{{ item.content | safe }}{% endif %}
+        {% if item.data.images %}
+          <div class="gallery-images {% if item.data.images.length > 1 %}gallery-images-group{% endif %}">
+            {% for image in item.data.images %}
+              {% set _dim = image | imageSize %}
+              {#- The ratio goes out on the element because the stylesheet
+                 crops each image to a whole number of units of its own
+                 height, and only the build knows the shape of the file.
+                 See .gallery-image in gallery.css. -#}
+              <img
+                src="{{ image }}"
+                alt="{{ item.data.alt or item.data.title }}"
+                class="gallery-image"
+                loading="lazy"{% if _dim %}
+                width="{{ _dim.width }}"
+                height="{{ _dim.height }}"
+                style="--image-ratio: {{ (_dim.width / _dim.height).toFixed(4) }}"{% endif %}
+              >
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
     </article>
   {% endfor %}
 </div>

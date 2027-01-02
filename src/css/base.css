@@ -65,21 +65,18 @@ footer {
 
 /* Every block of a post except the title and the running head. The title is
    inside .poster, so .poster is not animated and its standfirst fades on its
-   own. The structure drawing is in the list too: it belongs to the writing,
-   so it arrives with it rather than with the title.
+   own.
 
    <header> came out on 2026-12-10. It is furniture rather than part of the
    note — the same name and the same two lines on every page — so it has
    nothing to announce and is simply there when the page is.
 
-   no-preference rather than switching off again under reduce, so this nine
+   no-preference rather than switching off again under reduce, so this seven
    selector list exists once. A browser that does not know the query shows
    the page without animating it. */
 @media (prefers-reduced-motion: no-preference) {
   .is-weeknote main > hr,
-  .is-weeknote .note-diagram,
-  .is-weeknote .note-date,
-  .is-weeknote .note-number,
+  .is-weeknote .poster__meta,
   .is-weeknote .poster__standfirst,
   .is-weeknote .post-content,
   .is-weeknote .colophon-rule,
@@ -92,7 +89,11 @@ footer {
 
 body {
   color: var(--color-text);
-  background: var(--color-background);
+  /* The page's own colour, worked out from the post's date at build time. It
+     is here rather than on a band so it fills the page edge to edge, the
+     margins included, and so the browser carries it into the overscroll area
+     at the top and bottom. */
+  background: var(--color-tint-fallback);
   font-family: var(--font-family);
   /* Breaks an unbroken string, such as a long URL, rather than letting it
      push the page sideways. Inherited, so one declaration covers every text
@@ -103,6 +104,18 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+}
+
+/* The tint is behind @supports rather than declared twice in one rule.
+   oklch() fails at computed-value time in a browser that does not know it,
+   and that throws the whole declaration away and lands on transparent — not
+   on the declaration above it, which is what a two-declaration fallback
+   assumes. So the sRGB value is the plain rule and this one replaces it only
+   where oklch() is understood. */
+@supports (color: oklch(91% 0.045 236)) {
+  body {
+    background: var(--color-tint);
+  }
 }
 
 /* The underline thickens while the reader is on the link. The offset is a

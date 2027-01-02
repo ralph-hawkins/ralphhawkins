@@ -11,18 +11,27 @@ const fs = require("fs");
 const path = require("path");
 const matter = require("gray-matter");
 const { fontMetrics } = require("./font-metrics.js");
+const tint = require("./tint.js");
 // The same two modules the page's poster reads the date and the number from,
 // so a card and the page it links to cannot disagree about either.
 const { postVersion } = require("./post-versions.js");
 const { dateNumeric } = require("./filters/date-filters.js");
-const { rowsFromHtml, diagramGeometry } = require("./note-diagram.js");
 
 const WIDTH = 1200;
 const HEIGHT = 630;
 const SRC_DIR = path.join(__dirname, "..");
 const POSTS_DIR = path.join(SRC_DIR, "posts", "weeknotes");
-const FONT_PATH = path.join(SRC_DIR, "fonts", "volksans", "volksans-SemiBold.woff");
-const metrics = fontMetrics(FONT_PATH);
+// Two faces, because the card sets two things. The title is Light, as it is
+// on the page; the gutter's date and number are SemiBold, which is what they
+// were when the card set everything in one weight.
+//
+// Both are WOFF rather than WOFF2: font-metrics.js parses WOFF only. Neither
+// file is served — fonts.css lists each after its WOFF2 so no browser fetches
+// it — so they are build inputs and nothing else.
+const TITLE_FONT_PATH = path.join(SRC_DIR, "fonts", "volksans", "volksans-Light.woff");
+const FURNITURE_FONT_PATH = path.join(SRC_DIR, "fonts", "volksans", "volksans-SemiBold.woff");
+const titleMetrics = fontMetrics(TITLE_FONT_PATH);
+const furnitureMetrics = fontMetrics(FURNITURE_FONT_PATH);
 
 const SUBSTITUTES = new Map([
   [0x2011, "-"],  // non-breaking hyphen
@@ -36,7 +45,7 @@ function drawable(text) {
   for (const char of text) {
     const swapped = SUBSTITUTES.get(char.codePointAt(0)) ?? char;
     for (const c of swapped) {
-      if (metrics.supports(c.codePointAt(0))) out += c;
+      if (titleMetrics.supports(c.codePointAt(0))) out += c;
     }
   }
   return out.replace(/\s+/g, " ").trim();
@@ -64,12 +73,12 @@ function segments(text) {
 // budget is now measured in ink: what the first line rises to and what the
 // last one falls to depend on which words ended up on them.
 function wrapLines(text, fontSize, width) {
-  const space = metrics.width(" ", fontSize);
+  const space = titleMetrics.width(" ", fontSize);
   const lines = [[]];
   let used = 0;
   for (const piece of segments(text)) {
     const gap = piece.space ? space : 0;
-    const w = metrics.width(piece.text, fontSize);
+    const w = titleMetrics.width(piece.text, fontSize);
     if (used > 0 && used + gap + w > width) { lines.push([piece.text]); used = w; }
     else { lines[lines.length - 1].push(piece.text); used += gap + w; }
   }
@@ -91,7 +100,7 @@ function balancedWidth(text, fontSize, maxWidth) {
   // The box can never usefully go below the widest piece that has nowhere to
   // break: past that the text overflows instead of wrapping, and the search
   // would read the unchanged line count as room to keep narrowing.
-  const floor = Math.max(...segments(text).map((p) => metrics.width(p.text, fontSize)));
+  const floor = Math.max(...segments(text).map((p) => titleMetrics.width(p.text, fontSize)));
   if (lineCount(text, fontSize, floor) <= target) return Math.ceil(floor);
   let tooNarrow = floor;
   let fits = maxWidth;
@@ -116,14 +125,16 @@ function balancedWidth(text, fontSize, maxWidth) {
 // Satori has no CSS grid, so the title is placed absolutely from these
 // numbers.
 // The card's grid is the site's grid: half a body line, which is 16px at the
-// step the desktop page sets. The structure drawing's cell is 128px, so a cell
-// is eight of them — the same relation the page has, where a cell is four
-// --space-line and the grid is half a line. That is what lets the title's
-// lines and the drawing's cell edges share one lattice.
+// step the desktop page sets, so the card's leading sits on the same lattice
+// the page's does.
 //
-// It was (1.43 * 16 * 1.5) / 8 = 4.29px until 2026-12-10, derived from
-// --font-size-base and --line-height-base, neither of which has existed since
-// the type rewrite. See THE BASELINE GRID in CLAUDE.md.
+// snap() rounds up rather than to the nearest line, and that is what makes
+// 16 safe. Rounding down shortens the leading, and TITLE_LINE_HEIGHT is
+// already near the floor where two lines of a title touch: on a 16px
+// baseline the nearest line can be 8px below the leading asked for. Measured
+// across the set, rounding to the nearest left the tightest gap between two
+// title lines at 1px; rounding up cannot go below the leading at all.
+// Re-run that check before touching BASELINE or TITLE_LINE_HEIGHT.
 const BASELINE = 16;
 
 const CARD_MARGIN = 60;
@@ -131,44 +142,6 @@ const SHEET_W = WIDTH - 2 * CARD_MARGIN;
 const SHEET_X = CARD_MARGIN;
 const SAFE_H = HEIGHT - 2 * CARD_MARGIN;
 const INK_BOTTOM = HEIGHT - CARD_MARGIN;
-
-// THE STRUCTURE DRAWING
-// ---------------------------------------------------------------------------
-// The same drawing that sits behind the note, from the same rows: og-images.js
-// reads the built page and hands it to note-diagram.js, so a card and its page
-// cannot disagree about a note's shape.
-//
-// It starts at the sheet's top left corner and runs off the bottom and right
-// edges of the card, which is the page's arrangement — there the drawing is
-// anchored to the page margin and cut by the viewport. So the margin holds on
-// two sides and the drawing bleeds past the other two.
-//
-// The cell is one size for every card, rather than fitted to each post. A
-// drawing scaled per post would make every card's cell a different size and
-// the set would stop looking like a set — the same argument that fixes the
-// gutter furniture at 40px.
-//
-// 192px is twelve of the card's 16px baselines and twice the page's desktop
-// cell, so the title's lines and the drawing's cell edges share one lattice.
-// Six cells is 1,152px against the 1,140px of drawing area, which is what
-// makes the drawing bleed past the right edge the way it does on the page.
-// It is also a whole number of twelfths, so every leg of every fan lands on
-// a whole pixel here as it does on the page.
-const DIAGRAM_CELL = 192;
-
-// The gap a subheading leaves, as on the page: one baseline unit. The page
-// gets it from the stylesheet; a card has none, so it is passed in.
-const DIAGRAM_GAP = BASELINE;
-const DIAGRAM_X = CARD_MARGIN;
-const DIAGRAM_Y = CARD_MARGIN;
-const DIAGRAM_W = WIDTH - CARD_MARGIN;
-const DIAGRAM_H = HEIGHT - CARD_MARGIN;
-// The same tint as the page, --diagram-stroke in variables.css. It is
-// --color-text-secondary at 15% strength over the background. A quarter
-// strength, #c4c8cc, failed WCAG 2.2 AA where the gutter's figures cross
-// it: FURNITURE_COLOR on it is 4.20:1 against a 4.5:1 floor, where on this
-// it is 4.89:1. The title is black on it either way, at 13.55:1.
-const DIAGRAM_STROKE = "#d4d7da";
 
 // THE GUTTER
 // ---------------------------------------------------------------------------
@@ -202,8 +175,8 @@ const FURNITURE = 40;
 // font-variant-numeric, so here the widest five characters are "55.55" at
 // 107.20px, 9.60 wider. Four of the widest digit plus a full stop is the real
 // ceiling, and it holds every number to 99.99.
-const WIDEST_DIGIT = Math.max(...[..."0123456789"].map((d) => metrics.width(d, FURNITURE)));
-const SLOT = Math.ceil(4 * WIDEST_DIGIT + metrics.width(".", FURNITURE));
+const WIDEST_DIGIT = Math.max(...[..."0123456789"].map((d) => furnitureMetrics.width(d, FURNITURE)));
+const SLOT = Math.ceil(4 * WIDEST_DIGIT + furnitureMetrics.width(".", FURNITURE));
 const GUTTER = Math.round(SLOT + 0.3125 * FURNITURE);
 
 // The gap from the date down to the title, 2em of the furniture size — the
@@ -216,7 +189,7 @@ const FURNITURE_GAP = 2 * FURNITURE;
 // with the same title put their date in the same place whatever digits it
 // holds, and a date is never placed by the accident of having no tall digit
 // in it. 28.80px at 40.
-const FURNITURE_INK = metrics.inkExtents("0123456789.");
+const FURNITURE_INK = furnitureMetrics.inkExtents("0123456789.");
 const FURNITURE_INK_H = (FURNITURE_INK.above + FURNITURE_INK.below) * FURNITURE;
 
 // The gutter figures and the post date are --color-text-secondary on the page,
@@ -265,7 +238,7 @@ const TITLE_LINE_HEIGHT = 0.95;
 // widths scale linearly with size — kerning included, since GPOS values are in
 // font units — so this is one division rather than a search.
 function sizeByWidth(text, width) {
-  const widest = Math.max(...segments(text).map((p) => metrics.width(p.text, 1000))) / 1000;
+  const widest = Math.max(...segments(text).map((p) => titleMetrics.width(p.text, 1000))) / 1000;
   return width / widest;
 }
 
@@ -288,9 +261,9 @@ function linesAt(text, fontSize, boxW) {
 // instead gave every title the deepest descender in the face whether it set
 // one or not, and left the space above the capitals unusable as well.
 function inkHeight(lines, leading, fontSize) {
-  return metrics.inkExtents(lines[0]).above * fontSize
+  return titleMetrics.inkExtents(lines[0]).above * fontSize
     + (lines.length - 1) * leading
-    + metrics.inkExtents(lines[lines.length - 1]).below * fontSize;
+    + titleMetrics.inkExtents(lines[lines.length - 1]).below * fontSize;
 }
 
 // The biggest the title can be set with its ink inside the margin.
@@ -307,7 +280,7 @@ function inkHeight(lines, leading, fontSize) {
 // the date take a bite out of both of its dimensions and the home card — the
 // title alone, no furniture — still gets the whole sheet.
 function fillSheet(text, boxW, boxH) {
-  const oneLine = metrics.inkExtents(text);
+  const oneLine = titleMetrics.inkExtents(text);
   const ceiling = Math.floor(Math.min(
     sizeByWidth(text, boxW),                  // no single piece may overrun
     boxH / (oneLine.above + oneLine.below)    // nor may one line of it
@@ -322,14 +295,13 @@ function fillSheet(text, boxW, boxH) {
   return { size, leading, ...linesAt(text, size, boxW) };
 }
 
-// The card's sheet: the site background, flat.
+// The card's sheet: the post's own date tint, the same colour its page is
+// washed in. tint.hex converts the oklch the stylesheet asks for into sRGB,
+// because Satori has no oklch() — so the card takes the page's apparent
+// colour rather than its declared one, as it does with the type.
 //
-// It was this colour under two tints — the page's 20% sheet and the post
-// panel's 30% over it, which leave 56% of the disc, so the card drew one
-// flat 44% sheet and reached the same place in a single layer. With no disc
-// behind them a tint of the background over the background is the
-// background, so all three went and the colour is what is left.
-const SHEET_COLOR = "#EBEDF0";
+// Measured across the year, the sRGB the browser paints and the sRGB this
+// returns differ by at most 1 of 255, so a card and its page match.
 
 // The card's type: the post date, the week note number and the title, in the
 // arrangement the page opens with.
@@ -340,7 +312,7 @@ const SHEET_COLOR = "#EBEDF0";
 //
 // No crop. Nothing is clipped to an em box here: the size is solved so the
 // words fit, rather than fitted to a target and then cut.
-function foreground({ title, date, number, diagram }) {
+function foreground({ title, date, number, sheet }) {
   const heading = drawable(title);
 
   // What the title gets. Each piece of furniture is charged for separately,
@@ -360,14 +332,14 @@ function foreground({ title, date, number, diagram }) {
 
   // The last line's baseline, put where its own deepest glyph lands on the
   // bottom margin, and then the box Satori wants around it.
-  const lastBaseline = INK_BOTTOM - metrics.inkExtents(lines[lines.length - 1]).below * size;
+  const lastBaseline = INK_BOTTOM - titleMetrics.inkExtents(lines[lines.length - 1]).below * size;
   const boxTop = lastBaseline + BOX_BELOW_BASELINE * size - lines.length * leading;
 
-  // The first line's baseline, which is where the week note number sits — as
-  // it does on the page, where the figure is dropped onto the title's own
-  // first baseline by --number-drop-h1. Inverting the relation above: a box's
-  // top plus one leading is its first line's bottom, and the baseline is
-  // BOX_BELOW_BASELINE up from there.
+  // The first line's baseline, which is where the week note number sits. The
+  // card keeps its own gutter: the page moved the number and the date into
+  // the label above the title, and a card has no label. Inverting the
+  // relation above: a box's top plus one leading is its first line's bottom,
+  // and the baseline is BOX_BELOW_BASELINE up from there.
   const firstBaseline = boxTop + leading - BOX_BELOW_BASELINE * size;
 
   // The date's own baseline, put where its ink sits on the top margin.
@@ -406,6 +378,7 @@ function foreground({ title, date, number, diagram }) {
         top,
         width: boxWidth,
         color: FURNITURE_COLOR,
+        fontWeight: 600,
         fontSize: FURNITURE,
         lineHeight: 1,
       },
@@ -422,44 +395,10 @@ function foreground({ title, date, number, diagram }) {
         display: "flex",
         position: "relative",
         // The sheet: one element painting its own flat background.
-        backgroundColor: SHEET_COLOR,
+        backgroundColor: sheet,
         fontFamily: "volksans",
       },
       children: [
-        // The drawing first, because tree order is paint order in Satori as it
-        // is in a browser and everything else goes over it. It is the one
-        // thing on the card that does overlap: the title sits on top of it,
-        // black on the DIAGRAM_STROKE tint, which measures 13.55:1.
-        //
-        // An SVG element in the tree, not an <img> holding the drawing as a
-        // data URI. Satori renders both, but Sharp will not rasterise an SVG
-        // nested inside an SVG — the card came out with no drawing on it at
-        // all, and silently, because neither library treats it as an error.
-        // Drawn this way it stays vector from here to the PNG and is never
-        // rasterised twice.
-        ...(diagram ? [{
-          type: "svg",
-          props: {
-            width: DIAGRAM_W,
-            height: DIAGRAM_H,
-            viewBox: `0 0 ${DIAGRAM_W} ${DIAGRAM_H}`,
-            style: { position: "absolute", left: DIAGRAM_X, top: DIAGRAM_Y },
-            // One element per subpath. Satori does not render a path of
-            // several subpaths the way a browser does — handed one it draws
-            // a row of boxes. The half-pixel shift keeps the 1px strokes on
-            // the pixel grid, exactly as on the page.
-            children: diagram.map((d) => ({
-              type: "path",
-              props: {
-                transform: "translate(.5 .5)",
-                d,
-                fill: "none",
-                stroke: DIAGRAM_STROKE,
-                strokeWidth: 1,
-              },
-            })),
-          },
-        }] : []),
         // The date, then the number, then the title — tree order, which is
         // paint order in Satori as it is in a browser.
         ...(date ? [furniture(date, furnitureTop(dateBaseline), SHEET_W)] : []),
@@ -483,6 +422,10 @@ function foreground({ title, date, number, diagram }) {
               top: boxTop,
               width,
               color: "#0b0c0c",
+              // The Light face, as the page title is. Satori picks a
+              // registered face by name and weight, so this is what chooses
+              // between the two loaded below.
+              fontWeight: 300,
               fontSize: size,
               lineHeight: leading / size,
               // In px, not em, because Satori ignores the em form. It ignores
@@ -525,9 +468,9 @@ function card(parts) {
 const DEPENDENCIES = [
   __filename,
   path.join(__dirname, "font-metrics.js"),
+  path.join(__dirname, "tint.js"),
   path.join(__dirname, "post-versions.js"),
   path.join(__dirname, "filters", "date-filters.js"),
-  path.join(__dirname, "note-diagram.js"),
   POSTS_DIR,
 ];
 
@@ -579,35 +522,11 @@ function postList() {
   return posts;
 }
 
-// The rows of a post's structure, read off the page the build has just
-// written. Markdown cannot answer for this — rowsFromHtml counts rendered
-// blocks — so the card is derived from the same HTML the reader gets.
-//
-// The page's directory is the post's filename, date prefix and all, where the
-// card's own file is named by the slug with that prefix stripped. The two are
-// not interchangeable and using the slug here found nothing, so every card
-// rendered without a drawing and nothing said so.
-//
-// A page that is not there is not fatal — a watcher's first build of a new
-// post looks like that — but it is worth a line, because the quiet version of
-// this cost a round of rendering all 63 cards to find.
-function diagramFor(siteDir, post) {
-  if (!siteDir) return null;
-  const dir = post.file.replace(/\.md$/, "");
-  const page = path.join(siteDir, "posts", "weeknotes", dir, "index.html");
-  if (!fs.existsSync(page)) {
-    console.warn(`[og-images] no page for ${post.slug}, so its card has no drawing`);
-    return null;
-  }
-  const rows = rowsFromHtml(fs.readFileSync(page, "utf8"));
-  const drawing = diagramGeometry(rows, DIAGRAM_CELL, DIAGRAM_GAP, DIAGRAM_H);
-  return drawing.length ? drawing : null;
-}
-
-async function generateOgImages(outputDir, siteDir) {
+async function generateOgImages(outputDir) {
   const satori = (await import("satori")).default;
   const sharp = require("sharp");
-  const fontData = fs.readFileSync(FONT_PATH);
+  const titleFont = fs.readFileSync(TITLE_FONT_PATH);
+  const furnitureFont = fs.readFileSync(FURNITURE_FONT_PATH);
 
   fs.mkdirSync(outputDir, { recursive: true });
 
@@ -615,7 +534,10 @@ async function generateOgImages(outputDir, siteDir) {
     const svg = await satori(element, {
       width: WIDTH,
       height: HEIGHT,
-      fonts: [{ name: "volksans", data: fontData, weight: 600, style: "normal" }]
+      fonts: [
+        { name: "volksans", data: titleFont, weight: 300, style: "normal" },
+        { name: "volksans", data: furnitureFont, weight: 600, style: "normal" },
+      ]
     });
     return sharp(Buffer.from(svg)).png().toBuffer();
   }
@@ -637,13 +559,13 @@ async function generateOgImages(outputDir, siteDir) {
     const published = (version && version.published) || post.date;
     jobs.push(render(card({
       title: post.data.title || post.slug,
-      diagram: diagramFor(siteDir, post),
       date: dateNumeric(published),
       // The same guard the poster uses: a draft has no place in the sequence,
       // so it shows the date and no number.
       number: post.number && version
         ? `${post.number}.${version.iteration}`
         : null,
+      sheet: tint.hex(published),
     }), outputPath));
   }
 
@@ -651,7 +573,12 @@ async function generateOgImages(outputDir, siteDir) {
   // and keeps the whole sheet for the name.
   const homePath = path.join(outputDir, "home.png");
   if (!isFresh(homePath, ...DEPENDENCIES)) {
-    jobs.push(render(card({ title: "Ralph Hawkins" }), homePath));
+    // No date of its own, so it takes the latest note's tint — the same rule
+    // the notes list, the gallery and the 404 follow in base.njk.
+    const latest = postList().filter((p) => p.number).pop();
+    const latestDate = (latest && postVersion(latest.inputPath)?.published)
+      || (latest && latest.date) || new Date();
+    jobs.push(render(card({ title: "Ralph Hawkins", sheet: tint.hex(latestDate) }), homePath));
   }
 
   await Promise.all(jobs);

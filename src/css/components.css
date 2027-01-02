@@ -1,39 +1,56 @@
 /* The footer: three groups separated by two lines and, twice, by a rule.
    Four lines at the foot of the page, with the last group's own two removed
-   so the gap is four rather than six. */
-footer {
+   so the gap is four rather than six.
+
+   The four lines are on the last band rather than on footer itself, so they
+   are tinted like the rest of the page. */
+footer > .container:last-child {
   padding-bottom: calc(4 * var(--space-line));
 }
 
 footer ul {
   list-style-type: none;
   padding: 0;
-  margin-bottom: calc(2 * var(--space-line));
+  margin: 0;
 }
 
-/* An eighth of a line above every item, including the first, and nothing
-   below — the same spacing as a post's bullets, so a group reads as one
-   block under its label. Above rather than below so the first item gets it
-   too; it collapses up through the ul's top edge and meets the label's zero.
+/* Each section is a group: a label and the links under it. Two lines between
+   one group and the next, declared here rather than on the lists inside them,
+   so a group spaces the same whether its links are a ul or the prev/next
+   navigation. */
+.footer-group + .footer-group {
+  margin-top: calc(2 * var(--space-line));
+}
 
-   Nothing below means the two-line gap between groups is footer ul's own
-   margin with nothing adding to it.
+/* No gap between the links, so a group is one block under its label and
+   every row of it lands on the baseline grid. It carried an eighth of a line
+   above each item until the grid was checked end to end: an eighth is not a
+   whole unit, so each link pushed itself and the group after it that much
+   further off — the only thing left on the site that did.
 
-   These are tap targets, and this spends most of the available headroom: the
-   links measure 21px tall on a phone with 8px of clear space, which is 29px
-   centre to centre against the 24px WCAG 2.2 2.5.8 (AA) asks for under its
-   spacing exception. Re-measure if the footer type ever gets smaller. */
+   These are tap targets, so the gap was measured before it went. The links
+   are 21px tall on a phone and now sit 26px centre to centre, where they
+   were 29. WCAG 2.2's target-size rule (2.5.8, AA) asks for 24px under its
+   spacing exception, so there is 2px of headroom where there was 5.
+   Re-measure if the footer type ever gets smaller. At 1024px it is 32px.
+
+   Nothing below either, so the two-line gap between groups is the group's
+   own margin with nothing adding to it. */
 footer li {
-  margin-top: var(--space-eighth-line);
+  margin-top: 0;
   margin-bottom: 0;
 }
 
-footer hr {
-  margin-bottom: calc(2 * var(--space-line));
-}
-
-footer > .container:last-child > :last-child {
-  margin-bottom: 0;
+/* Two lines from the top of each footer rule to the content under it, as
+   padding on the band rather than as a margin on the rule, so the gap is
+   inside the tint. The rule's own pixel comes off the gap, which it did not
+   before: the footer's content sat two lines and a pixel below each rule and
+   so a pixel off the baseline grid. */
+footer > .container {
+  padding-top: calc(2 * var(--space-line) - var(--hairline-width));
+  /* Two lines from the last link down to the rule that follows. This was the
+     last list's own bottom margin until the groups took that job over. */
+  padding-bottom: calc(2 * var(--space-line));
 }
 
 /* Prev/next post navigation. Two lines below it, because the "Other" heading
@@ -44,7 +61,6 @@ footer > .container:last-child > :last-child {
   align-items: flex-start;
   column-gap: var(--space-line);
   row-gap: var(--space-line);
-  margin-bottom: calc(2 * var(--space-line));
 }
 
 .post-nav-link {
@@ -68,11 +84,12 @@ footer > .container:last-child > :last-child {
    same expression the heading figures use in typography.css. That puts every
    marker on one left edge: x=8 at 375px, x=322 at 1440px.
 
-   No max() clamp is needed to keep a glyph on screen. The left margin is
-   defined as one character plus the slot plus its gap, so a marker offset by
-   the slot plus the gap lands one character inside the page by construction.
-   (A left overflow is invisible to scrollWidth, so this is worth knowing
-   before changing either value.)
+   The back arrow only hangs where there is room. Below 832px it sits inside
+   the link's own box with the text indented to clear it, because the footer
+   starts at the page margin itself while the writing is indented by a
+   column. Hung outside there, it landed at -29px at 390px and -25px at 320px
+   — off the screen, and invisible to a scrollWidth check, which cannot see a
+   left overflow. The rule that hangs it again is in the 832px block below.
 
    The arrows are right-aligned in the slot, where a heading number is
    left-aligned: a figure is read down a column and wants its left edge, and
@@ -80,9 +97,13 @@ footer > .container:last-child > :last-child {
    second offset, so the slot stays the same box as every other marker's.
 
    The arrows keep the link colour and body size, because they are links. */
+.post-nav-prev {
+  padding-left: calc(var(--heading-number-width) + var(--heading-number-gap));
+}
+
 .post-nav-prev::before {
   position: absolute;
-  left: calc(-1 * (var(--heading-number-width) + var(--heading-number-gap)));
+  left: 0;
   width: var(--heading-number-width);
   text-align: right;
   color: var(--color-link);
@@ -152,71 +173,239 @@ footer > .container:last-child > :last-child {
   margin: 0;
 }
 
-/* Tabular figures keep the week note numbers, page weights and word counts
-   in column. Volksans' default figures are proportional, so this is needed
-   explicitly anywhere numbers line up. */
+/* A label-and-value list: the post colophon, and the furniture above a post
+   title. One rule for both, so the two cannot be laid out differently.
+
+   14px at every width, not --font-size-small, which steps to 16px above
+   600px. These are facts about the page rather than part of the writing, and
+   they stay the same size as the page's type grows.
+
+   Tabular figures keep the week note numbers, dates, page weights and word
+   counts in column. Volksans' default figures are proportional, so this is
+   needed explicitly anywhere numbers line up. */
 .colophon-list {
   display: grid;
   grid-template-columns: max-content 1fr;
   column-gap: var(--space-line);
   margin: 0;
-  font-size: var(--font-size-small);
-  line-height: var(--line-height-small);
+  font-size: var(--font-size-label);
+  line-height: var(--line-height-meta);
   font-variant-numeric: tabular-nums;
 }
 
+/* The label is the writing's weight and the value is bold, so a row reads
+   value first. */
 .colophon-list dd {
   margin: 0;
+  font-weight: 600;
 }
 
-/* The four lines above this rule are .post-content's padding; one line below
-   it to the label. */
+/* The furniture above a post title. The layout and the type come from
+   .colophon-list; only the margins are its own, and it has none — the six
+   lines above it belong to the rule and the line below it to the title. */
+.poster__meta {
+  margin-block: 0;
+}
+
+/* The four lines above this rule are .post-content's padding, and one line
+   from the rule's own top down to the label.
+
+   The rule's pixel comes out of that line rather than adding to it, so the
+   colophon stays on the baseline grid. Without it the colophon and every row
+   under it sat a pixel low — measured at 224.06 half lines where the grid
+   wants a whole number. main > hr does the same thing with
+   --space-below-rule. */
 .colophon-rule {
-  margin-bottom: var(--space-line);
+  margin-bottom: calc(var(--space-line) - var(--hairline-width));
 }
 
-/* The notes list. Year and month headings take the scale in typography.css;
-   what is added here is the month's rule and the row layout. */
+@media (min-width: 832px) {
+  /* The label in the first three columns, its links in the last nine. The
+     footer's containers already span all twelve, so there is no indent to
+     take off here. */
+  .footer-group {
+    display: grid;
+    grid-template-columns: var(--grid-indent) 1fr;
+  }
+
+  /* Previous and next, four of the nine columns each with one between them,
+     where below this width they are half the row less half a line. On the
+     grid the pair land on column lines and their width is a whole number of
+     pixels; the old expression gave 154.5px on an odd column. */
+  .post-nav {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    column-gap: 0;
+  }
+
+  /* The columns give the arrow somewhere to hang again, so the padding that
+     holds it inside the box below this width comes off. */
+  .post-nav-prev {
+    grid-column: 1 / span 4;
+    padding-left: 0;
+  }
+
+  .post-nav-next {
+    grid-column: 6 / span 4;
+  }
+
+  .post-nav-all {
+    grid-column: 1 / -1;
+  }
+
+  /* Out of the link's box and into the third column, right-aligned so it
+     ends just short of the column line the text starts on. */
+  .post-nav-prev::before {
+    left: calc(-1 * (var(--heading-number-width) + var(--heading-number-gap)));
+  }
+}
+
+/* THE NOTES LIST
+
+   A year, then its months, then a row a note. The year is a heading in the
+   light face; the month is a label; the row is a day, a title and the
+   description that belongs to it.
+
+   Above 832px the three sit on the twelve-column grid: the year starts at
+   the fourth column, the month is a label in the first three, and the notes
+   fill the last nine with the day in the first of them. Below 832px there is
+   no room for a gutter, so the month sits above its notes in the text column
+   and the day is a narrow slot at the head of each row. */
+/* The list owns no space of its own: the gap under a month's last row
+   belongs to the next month, and the gap between rows to the rows. Leaving
+   it on the list meant the two met at a group boundary and collapsed to a
+   number neither of them declared — 80px, which is five units. */
 .post-list {
   list-style-type: none;
   padding: 0;
+  margin: 0;
 }
 
+/* The day and the note, side by side. Below 832px the day has a slot of two
+   units and half a line of gap after it — a fixed width rather than the
+   digits' own, so the titles line up with each other and the column they
+   leave is a whole number of pixels. Two units holds two tabular digits at
+   either type step with room over.
+
+   align-items: baseline puts the day on the title's first line whatever the
+   title does. */
 .post-list li {
   position: relative;
-  display: flex;
+  display: grid;
+  grid-template-columns: calc(2 * var(--space-half-line)) 1fr;
+  column-gap: var(--space-half-line);
   align-items: baseline;
-  gap: var(--space-half-line);
 }
 
+/* Half a line between rows comes from the li rule in typography.css, which
+   is the spacing the site's navigation lists use. The last row gives its
+   back, so the gap down to the next month is the two lines that month
+   declares and nothing else. */
+.post-list li:last-child {
+  margin-bottom: 0;
+}
+
+/* The description is a step quieter than the title it belongs to, so a row
+   reads as one thing with a title at the front of it rather than as two, and
+   it sits straight under the title for the same reason. */
 .post-list li .post-description {
-  margin: 0 0 var(--space-half-line);
+  margin: 0;
+  color: var(--color-text-secondary);
 }
 
+/* Tabular, because the days make a column and Volksans' own figures are
+   proportional. */
 .post-list li .date {
   flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
 }
 
+/* A rule closes every year but the last. Its pixel comes out of the three
+   lines above the next year's heading, so that year and everything under it
+   stay on the baseline grid — without it each year boundary pushed the rest
+   of the page a further pixel down, which is what the grid check found.
+
+   The margin is on the heading rather than the group because that is where
+   the three lines already live: the h2 scale puts them there. */
 div.year-group:not(:last-of-type) {
   border-bottom: var(--hairline);
 }
 
-/* The month heading departs from the h3 scale twice, and both exceptions are
-   here next to the border that causes them.
+div.year-group + div.year-group > h2 {
+  margin-top: calc(var(--space-above-h2) - var(--hairline-width));
+}
 
-   Above: a line, the rule, a line. The rule stands in for the level's own
-   space above.
+/* The year, in the light face at four units set solid. It is the only
+   heading outside a post that takes a size of its own: the h2 scale would
+   put it at the section size in the writing's weight, which reads as a
+   heading in a document rather than as a year over a list. */
+.post-list-hierarchical h2 {
+  font-size: var(--font-size-year);
+  line-height: var(--line-height-year);
+  font-weight: var(--font-weight-title);
+  letter-spacing: var(--letter-spacing-title);
+}
 
-   Below: half a line, where the scale gives an h3 a full one. A full line is
-   right in a post, where the next thing is a paragraph; here the next thing
-   is the first row of a list whose rows are half a line apart, and a whole
-   line reads as a break in the list rather than as a heading over it. Half a
-   line is the gap the rows already use, so the month sits in their rhythm. */
-div.month-group h3 {
+/* The month's rule is the group's own border rather than the heading's, so
+   it spans whatever the group spans — the whole page above 832px, where the
+   month moves out into the gutter, and the text column below it.
+
+   A line above the rule and a line below it, the rule's pixel taken out of
+   the one below so the heading and the rows under it stay on the baseline
+   grid. */
+div.month-group {
   border-top: var(--hairline);
-  margin-top: var(--space-line);
-  padding-top: var(--space-line);
+  margin-top: calc(2 * var(--space-line));
+  padding-top: calc(var(--space-line) - var(--hairline-width));
+}
+
+/* The month is a label, not a heading in the scale: body size at every
+   width, the same as the notes beside it, because it names a group rather
+   than saying anything. Its weight is what marks it out.
+
+   Half a line below it, where the scale gives an h3 a full one. A full line
+   is right in a post, where the next thing is a paragraph; here the next
+   thing is the first row of a list whose rows are half a line apart, and a
+   whole line reads as a break in the list rather than as a heading over it.
+   Above 832px it has no effect: the month is in a column of its own there. */
+div.month-group h3 {
+  margin-top: 0;
   margin-bottom: var(--space-half-line);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+}
+
+@media (min-width: 832px) {
+  /* The list spans all twelve columns and places its own parts. The indent
+     that holds it in the text column below this width is taken off in
+     layout.css, which owns it and is imported after this file. */
+
+  /* The year still starts where the writing does. */
+  .post-list-hierarchical h2 {
+    margin-left: var(--grid-indent);
+  }
+
+  /* The month in the first three columns, its notes in the last nine. */
+  div.month-group {
+    display: grid;
+    grid-template-columns: var(--grid-indent) 1fr;
+  }
+
+  /* The day takes the first of the nine columns the notes have, so every
+     title starts on a column line.
+
+     Nine fr tracks rather than a ninth of the width: both put the title in
+     the same place, but calc(100% / 9) came out a sixty-fourth of a pixel
+     short of a column at 1024px, which gave every title and description a
+     fractional width. The fr distribution is exact. */
+  .post-list li {
+    grid-template-columns: repeat(9, 1fr);
+    column-gap: 0;
+  }
+
+  .post-list li .post-detail {
+    grid-column: 2 / -1;
+  }
 }
 
 /* Footnotes, from markdown-it-footnote. */
