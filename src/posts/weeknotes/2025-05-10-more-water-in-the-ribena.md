@@ -45,7 +45,6 @@ We often speak to external companies who have built something in our space and w
 Each is different, but there’s a pattern to these conversations:
 
 1. Their software is sophisticated and feature‑rich, which frustrates me that we’re so far behind. Decades of outsourcing tech means the NHS has lost so much institutional knowledge.
-
 2. If their services are good and affordable, we should work with them. But one of our biggest problems in improving services is vendor lock‑in.
 
 I have a strong bias against enterprise software, but I'll support a pragmatic solution every time.
