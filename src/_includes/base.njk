@@ -27,8 +27,12 @@
     {% include "head-common.njk" %}
     {#- Opens the page at the foot of the running head. Not when / has
        redirected here — see ?from=home in src/index.njk — and not on a reload
-       or a Back, where the browser restores a position of its own. #}
-    <script src="/js/auto-scroll.js" defer></script>
+       or a Back, where the browser restores a position of its own.
+
+       blocking="render" holds the first paint until this has run, so the
+       running head is never painted and then scrolled away. It costs the
+       fetch and run of 2.5 kB of same-origin JavaScript. #}
+    <script src="/js/auto-scroll.js" defer blocking="render"></script>
     {#- Week notes only: it positions the "next post" arrow at the end of the
        first line of its link text, and only week notes have that
        navigation. -#}
