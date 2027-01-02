@@ -303,9 +303,18 @@ h4, h5, h6 {
      is what this rule used to switch off.
 
      word-break stays normal: a word is broken because it does not fit, never
-     because the line happens to end there. */
+     because the line happens to end there.
+
+     hyphenate-limit-chars sets the shortest word that may be hyphenated.
+     Without it the browser hyphenates whatever it can, which breaks ordinary
+     words like "coherence" and "curmudgeon" in half at poster size for no
+     gain — the line count is the same either way. 12 sits above every word
+     on the site that hyphenates pointlessly and below "communication", the
+     one word that has to break. Safari ignores the property, so this is a
+     refinement rather than a guarantee. */
   hyphens: auto;
   -webkit-hyphens: auto;
+  hyphenate-limit-chars: 12 auto auto;
   overflow-wrap: break-word;
   word-break: normal;
   text-wrap: wrap;
