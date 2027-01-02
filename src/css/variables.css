@@ -34,11 +34,6 @@
      transition also uses. */
   --duration-arrival: 600ms;
 
-  /* How long the arrival scroll takes. Read by src/js/auto-scroll.js off
-     :root, so the number lives here even though the thing it times is in
-     JavaScript. Declare it in ms; the script also parses s. */
-  --duration-scroll: 700ms;
-
   --easing-standard: cubic-bezier(0.2, 0, 0, 1);
   --easing-fade: ease;
 
